@@ -1,4 +1,5 @@
 import LegalLayout from '../components/LegalLayout.jsx'
+import SEO from '../components/SEO.jsx'
 
 const LAST_UPDATED = '2026'
 
@@ -86,17 +87,23 @@ const sections = [
 
 function RefundPolicy() {
   return (
-    <LegalLayout
-      title="Refund Policy"
-      documentTitle="Refund Policy | Medical Global Academy"
-      breadcrumb
-      eyebrow="Legal"
-      lastUpdated={LAST_UPDATED}
-      intro={INTRO}
-      tocLabel="Refund policy sections"
-      sections={sections}
-      bottomNote="Questions? Email support@medicalglobalacademy.com"
-    />
+    <>
+      <SEO
+        title="Refund Policy | Medical Global Academy"
+        description="Medical Global Academy refund policy: eligibility, timelines and how to request a refund for a course."
+        canonical="/refund-policy"
+      />
+      <LegalLayout
+        title="Refund Policy"
+        breadcrumb
+        eyebrow="Legal"
+        lastUpdated={LAST_UPDATED}
+        intro={INTRO}
+        tocLabel="Refund policy sections"
+        sections={sections}
+        bottomNote="Questions? Email support@medicalglobalacademy.com"
+      />
+    </>
   )
 }
 

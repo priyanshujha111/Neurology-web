@@ -1,4 +1,5 @@
 import LegalLayout from '../components/LegalLayout.jsx'
+import SEO from '../components/SEO.jsx'
 
 const LAST_UPDATED = 'September 25, 2026'
 
@@ -121,16 +122,22 @@ const sections = [
 
 function Terms() {
   return (
-    <LegalLayout
-      title="Terms & Conditions"
-      documentTitle="Terms & Conditions | Medical Global Academy"
-      eyebrow="Legal"
-      lastUpdated={LAST_UPDATED}
-      intro={INTRO}
-      tocLabel="Terms and conditions sections"
-      sections={sections}
-      bottomNote={['Related: ', { to: '/privacy', text: 'Privacy Policy' }]}
-    />
+    <>
+      <SEO
+        title="Terms & Conditions | Medical Global Academy"
+        description="The terms and conditions that apply when you use Medical Global Academy websites, courses and services."
+        canonical="/terms"
+      />
+      <LegalLayout
+        title="Terms & Conditions"
+        eyebrow="Legal"
+        lastUpdated={LAST_UPDATED}
+        intro={INTRO}
+        tocLabel="Terms and conditions sections"
+        sections={sections}
+        bottomNote={['Related: ', { to: '/privacy', text: 'Privacy Policy' }]}
+      />
+    </>
   )
 }
 

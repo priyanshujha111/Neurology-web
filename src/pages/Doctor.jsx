@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DoctorCard from '../components/DoctorCard.jsx'
 import { neurologyDoctors } from '../data/neurologyDoctors.js'
+import SEO from '../components/SEO.jsx'
 
 const ALL = 'All'
 
@@ -160,10 +161,6 @@ function HeaderNetwork() {
 function Doctor() {
   const [department, setDepartment] = useState(ALL)
 
-  useEffect(() => {
-    document.title = 'Our Neurologists | Medical Global Academy'
-  }, [])
-
   // Filter departments based on the four displayed doctors.
   const departments = useMemo(
     () => [
@@ -185,6 +182,11 @@ function Doctor() {
 
   return (
     <div className="font-body text-body">
+      <SEO
+        title="Our Neurologists | Medical Global Academy"
+        description="Meet the neurologists and faculty who teach the Medical Global Academy neurology fellowship and certificate courses."
+        canonical="/doctor"
+      />
       <section className="relative overflow-hidden bg-page">
         <div
           aria-hidden="true"

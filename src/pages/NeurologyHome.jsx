@@ -7,6 +7,7 @@ import { neurologyFaqs } from '../data/neurologyFaqs.js'
 import DoctorCard from '../components/DoctorCard.jsx'
 import { trendingNeurologyCourses } from '../data/neurologyCourses.js'
 import { loadNeurologyCourses } from '../data/neurologyCourseApi.js'
+import SEO from '../components/SEO.jsx'
 
 // Gradient text for highlighted words: teal-ink to violet on light backgrounds, teal to cyan on dark
 const gradientLight = 'bg-linear-to-r from-teal-ink to-violet-brand bg-clip-text text-transparent'
@@ -939,6 +940,11 @@ function NeurologyHome() {
 
   return (
     <div className="font-body text-body">
+      <SEO
+        title="Neurology Courses | Medical Global Academy"
+        description="Online fellowship, PG diploma and certificate courses in neurology from Medical Global Academy, taught by practising neurologists."
+        canonical="/"
+      />
       {/* 1. Hero */}
       {/* Top padding = fixed navbar height (Navbar is fixed on Home: py-3 + 44px logo + 1px border,
           md: py-4 + 52px logo + 1px border). Change both together. */}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import StatsCounter from '../components/StatsCounter.jsx'
 import ValuesSection from '../components/ValuesSection.jsx'
 import { PHONE_HREF } from '../data/siteLinks.js'
+import SEO from '../components/SEO.jsx'
 
 // Gradient text for highlighted words: teal-ink to violet on light backgrounds, teal to cyan on dark
 const gradientLight = 'bg-linear-to-r from-teal-ink to-violet-brand bg-clip-text text-transparent'
@@ -360,6 +361,11 @@ function OfferingsBlock() {
 function About() {
   return (
     <div className="font-body text-body">
+      <SEO
+        title="About Us | Medical Global Academy"
+        description="Learn about Medical Global Academy: who we are, how our online neurology fellowships and certificate courses are taught, and what we offer doctors."
+        canonical="/about"
+      />
       {/* 1. Hero */}
       {/* overflow-clip, not overflow-hidden: hidden would make this section the sticky
           column's scroll container, so the column would never stick to the viewport */}

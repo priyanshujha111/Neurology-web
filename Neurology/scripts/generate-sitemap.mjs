@@ -1,5 +1,6 @@
 // Writes public/sitemap.xml (static routes + every neurology course page) and public/robots.txt.
 //
+//   npm run sitemap            (uses VITE_SITE_URL from .env)
 //   SITE_URL=https://your-domain.example npm run sitemap
 //
 // TODO: the production domain of the neurology site is not decided yet. Set SITE_URL when
@@ -31,7 +32,14 @@ const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses', '/terms', '/privacy
 const escapeXml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
-const siteUrl = (process.env.SITE_URL || '').trim().replace(/\/+$/, '')
+// Domain: SITE_URL if given, otherwise VITE_SITE_URL from .env (the same value the app uses
+// for canonical URLs).
+try {
+  process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)))
+} catch {
+  // no .env file
+}
+const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
 if (!/^https?:\/\/[^/]+/.test(siteUrl)) {
   console.error('Set SITE_URL to the full site address, e.g. SITE_URL=https://example.com npm run sitemap')
   process.exit(1)

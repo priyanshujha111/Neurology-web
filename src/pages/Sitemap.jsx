@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { typeBadgeClass, typeLabel, useNeurologyCourses } from '../data/neurologyCourseApi.js'
 import {
@@ -11,6 +11,7 @@ import {
   mainPages,
   socials,
 } from '../data/siteLinks.js'
+import SEO from '../components/SEO.jsx'
 
 // Human-readable map of every route in App.jsx. Course pages (/courses/:slug) come live from
 // the API; if it fails, the Courses card falls back to a single "All courses" link.
@@ -21,6 +22,7 @@ const descriptions = {
   '/about': 'Who we are, the neurology specializations we teach and how programs fit around working doctors.',
   '/courses': 'All Fellowships, PG Diplomas and Certificates in neurology, with type filters and search.',
   '/doctor': 'Meet our expert neurologists and browse the faculty by department.',
+  '/contact': 'Phone, email, social media and an enquiry form to reach our team.',
 }
 
 // Same order as the Courses page filters; any other API type comes after these
@@ -226,12 +228,13 @@ function CoursesCard() {
 }
 
 function Sitemap() {
-  useEffect(() => {
-    document.title = 'Sitemap | Medical Global Academy'
-  }, [])
-
   return (
     <div className="font-body text-body">
+      <SEO
+        title="Sitemap | Medical Global Academy"
+        description="All pages and neurology courses on the Medical Global Academy neurology site in one place."
+        canonical="/sitemap"
+      />
       {/* Header */}
       <section className="relative overflow-hidden bg-neuro-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />

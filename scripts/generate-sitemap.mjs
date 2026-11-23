@@ -1,4 +1,4 @@
-// Writes public/sitemap.xml (static routes + every neurology course page) and public/robots.txt.
+// Writes public/sitemap_index.xml (static routes + every neurology course page) and public/robots.txt.
 //
 //   SITE_URL=https://your-domain.example npm run sitemap
 //
@@ -26,12 +26,19 @@ function isNeurology(course) {
 }
 
 // Keep in sync with the routes in src/App.jsx
-const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses', '/terms', '/privacy', '/refund-policy', '/sitemap']
+const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses', '/contact', '/terms', '/privacy', '/refund-policy', '/sitemap']
 
 const escapeXml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
-const siteUrl = (process.env.SITE_URL || '').trim().replace(/\/+$/, '')
+// Domain: SITE_URL if given, otherwise VITE_SITE_URL from .env (the same value the app uses
+// for canonical URLs).
+try {
+  process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)))
+} catch {
+  // no .env file
+}
+const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
 if (!/^https?:\/\/[^/]+/.test(siteUrl)) {
   console.error('Set SITE_URL to the full site address, e.g. SITE_URL=https://example.com npm run sitemap')
   process.exit(1)
@@ -55,11 +62,21 @@ const xml = [
   '',
 ].join('\n')
 
-const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${siteUrl}/sitemap.xml`, ''].join('\n')
+// robots.txt is replaced on every run with exactly these lines. The Sitemap line points at the
+// file written below (served at /sitemap_index.xml); siteUrl never ends in a slash.
+const robots = [
+  'User-agent: *',
+  'Allow: /',
+  'Disallow: /wp-admin/',
+  'Allow: /wp-admin/admin-ajax.php',
+  '',
+  `Sitemap: ${siteUrl}/sitemap_index.xml`,
+  '',
+].join('\n')
 
 const publicDir = new URL('../public/', import.meta.url)
-await writeFile(new URL('sitemap.xml', publicDir), xml)
+await writeFile(new URL('sitemap_index.xml', publicDir), xml)
 await writeFile(new URL('robots.txt', publicDir), robots)
 
-console.log(`Wrote ${paths.length} URLs (${slugs.length} courses) to ${fileURLToPath(new URL('sitemap.xml', publicDir))}`)
+console.log(`Wrote ${paths.length} URLs (${slugs.length} courses) to ${fileURLToPath(new URL('sitemap_index.xml', publicDir))}`)
 console.log(`Wrote ${fileURLToPath(new URL('robots.txt', publicDir))}`)

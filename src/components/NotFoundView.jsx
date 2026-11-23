@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from './CourseCard.jsx'
 import { buttonPrimary, focusRing, icons } from './courseUi.js'
@@ -9,22 +8,11 @@ const ARROW = 'M5 12h14 M13 6l6 6-6 6'
 const buttonOutlineDark =
   'inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none'
 
-// The site is a client-rendered SPA, so the server answers 200 for missing URLs. This tag keeps
-// them out of search results (the page's document.title is set by whoever renders this view).
-function useNoIndex() {
-  useEffect(() => {
-    const meta = document.createElement('meta')
-    meta.name = 'robots'
-    meta.content = 'noindex'
-    document.head.appendChild(meta)
-    return () => meta.remove()
-  }, [])
-}
+// The site is a client-rendered SPA, so the server answers 200 for missing URLs. The page that
+// renders this view adds <SEO noindex /> (title + "noindex, nofollow") to keep them out of search.
 
 // Shared by the catch-all route (pages/NotFound.jsx) and unknown /courses/:slug URLs
 function NotFoundView({ heading, message, primary, secondary }) {
-  useNoIndex()
-
   return (
     <div className="font-body text-body">
       <section className="relative overflow-hidden bg-neuro-dark text-white">

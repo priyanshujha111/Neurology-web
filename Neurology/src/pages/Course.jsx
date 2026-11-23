@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CourseCard, { CourseCardSkeleton, Icon, StatePanel } from '../components/CourseCard.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, icons } from '../components/courseUi.js'
 import FaqSection from '../components/FaqSection.jsx'
 import { typeLabel, useNeurologyCourses } from '../data/neurologyCourseApi.js'
 import { neurologyFaqs } from '../data/neurologyFaqs.js'
+import SEO from '../components/SEO.jsx'
 
 // Filter buttons follow this order; any other type from the API is added after these.
 const TYPE_ORDER = ['Fellowship', 'Pg Diploma', 'Certificate']
@@ -20,10 +21,6 @@ function Course() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const searchId = useId()
-
-  useEffect(() => {
-    document.title = 'Neurology Courses | Medical Global Academy'
-  }, [])
 
   const types = useMemo(
     () => [...new Set(courses.map((c) => c.type).filter(Boolean))].sort((a, b) => rank(a) - rank(b)),
@@ -73,6 +70,11 @@ function Course() {
 
   return (
     <div className="font-body text-body">
+      <SEO
+        title="Neurology Courses | Medical Global Academy"
+        description="Browse online neurology fellowships, PG diplomas and certificate courses from Medical Global Academy. Compare duration, fees and start dates."
+        canonical="/courses"
+      />
       {/* Hero */}
       <section className="relative overflow-hidden bg-neuro-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />

@@ -1,4 +1,5 @@
 import LegalLayout from '../components/LegalLayout.jsx'
+import SEO from '../components/SEO.jsx'
 
 // TODO: set the date, section 8 says the date is shown at the top of this page.
 // The "Last updated" line is hidden while this is empty.
@@ -192,15 +193,21 @@ const sections = [
 
 function Privacy() {
   return (
-    <LegalLayout
-      title="Privacy Policy"
-      documentTitle="Privacy Policy | Medical Global Academy"
-      subtitle="Medical Global Academy"
-      lastUpdated={LAST_UPDATED}
-      tocLabel="Privacy policy sections"
-      sections={sections}
-      bottomNote="Questions? Email support@medicalglobalacademy.com"
-    />
+    <>
+      <SEO
+        title="Privacy Policy | Medical Global Academy"
+        description="How Medical Global Academy collects, uses, stores and protects your personal information."
+        canonical="/privacy"
+      />
+      <LegalLayout
+        title="Privacy Policy"
+        subtitle="Medical Global Academy"
+        lastUpdated={LAST_UPDATED}
+        tocLabel="Privacy policy sections"
+        sections={sections}
+        bottomNote="Questions? Email support@medicalglobalacademy.com"
+      />
+    </>
   )
 }
 

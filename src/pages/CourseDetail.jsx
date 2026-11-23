@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import CourseCard, { Icon, StatePanel } from '../components/CourseCard.jsx'
 import FaqSection from '../components/FaqSection.jsx'
@@ -12,6 +12,7 @@ import {
   useNeurologyCourses,
 } from '../data/neurologyCourseApi.js'
 import { neurologyCourseFallbackFaqs, neurologyCourseFaqs } from '../data/neurologyFaqs.js'
+import SEO from '../components/SEO.jsx'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -75,7 +76,6 @@ function CourseDetail() {
   // Full program details (highlights, learnings, workshops, curriculum) from /course-details/{slug}
   const { details, status: detailsStatus, retry: retryDetails } = useCourseDetails(slug)
   const [imgFailed, setImgFailed] = useState(false)
-  const originalTitle = useRef(document.title)
 
   const course = status === 'ready' ? courses.find((c) => c.slug === slug) : undefined
 
@@ -86,19 +86,23 @@ function CourseDetail() {
     setImgFailed(false)
   }
 
-  // Page title; restored when leaving the page
-  useEffect(() => {
-    const previous = originalTitle.current
-    return () => {
-      document.title = previous
-    }
-  }, [])
-  useEffect(() => {
-    if (status !== 'ready') return
-    document.title = course
-      ? `${course.title} | Medical Global Academy`
-      : 'Course not found | Medical Global Academy'
-  }, [status, course])
+  // Title, description, canonical and robots for this course. A slug that doesn't match any
+  // course is a "not found" page, so it is kept out of search results (noindex).
+  const notFound = status === 'ready' && !course
+  const seo = (
+    <SEO
+      title={
+        course
+          ? `${course.title} | Medical Global Academy`
+          : notFound
+            ? 'Course not found | Medical Global Academy'
+            : 'Neurology Course | Medical Global Academy'
+      }
+      description={course?.description ? course.description.slice(0, 160) : undefined}
+      canonical={`/courses/${slug}`}
+      noindex={notFound}
+    />
+  )
 
   // Without #enroll, every course starts at the top (also when switching between courses)
   useEffect(() => {
@@ -113,6 +117,7 @@ function CourseDetail() {
   if (status === 'loading') {
     return (
       <div className="font-body text-body">
+        {seo}
         <p role="status" className="sr-only">
           Loading course details…
         </p>
@@ -124,6 +129,7 @@ function CourseDetail() {
   if (status === 'error') {
     return (
       <div className="bg-page px-4 py-20 font-body text-body sm:px-6">
+        {seo}
         <StatePanel
           title="We couldn't load this course"
           actions={
@@ -146,12 +152,15 @@ function CourseDetail() {
 
   if (!course) {
     return (
-      <NotFoundView
-        heading="We couldn't find that course"
-        message="It may have been renamed or is no longer offered."
-        primary={{ to: '/courses', label: 'View all neurology courses' }}
-        secondary={{ to: '/', label: 'Go to homepage' }}
-      />
+      <>
+        {seo}
+        <NotFoundView
+          heading="We couldn't find that course"
+          message="It may have been renamed or is no longer offered."
+          primary={{ to: '/courses', label: 'View all neurology courses' }}
+          secondary={{ to: '/', label: 'Go to homepage' }}
+        />
+      </>
     )
   }
 
@@ -200,6 +209,7 @@ function CourseDetail() {
 
   return (
     <div className="font-body text-body">
+      {seo}
       {/* Hero */}
       <section className="relative overflow-hidden bg-neuro-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />

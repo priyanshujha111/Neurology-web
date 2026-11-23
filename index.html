@@ -10,7 +10,11 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>Medical Global Academy | Neurology</title>
+    <!-- SEO fallbacks for crawlers that don't run JavaScript. src/components/SEO.jsx renders
+         each page's own tags, then removes these (data-seo-fallback) so nothing is duplicated. -->
+    <title data-seo-fallback>Neurology Courses | Medical Global Academy</title>
+    <meta data-seo-fallback name="description" content="Online fellowship, PG diploma and certificate courses in neurology from Medical Global Academy, taught by practising neurologists." />
+    <meta data-seo-fallback name="robots" content="index, follow" />
   </head>
   <body>
     <div id="root"></div>

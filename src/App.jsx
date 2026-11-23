@@ -13,6 +13,7 @@ import Terms from "./pages/Terms";
 import Sitemap from "./pages/Sitemap";
 import RefundPolicy from "./pages/RefundPolicy";
 import NotFound from "./pages/NotFound";
+import Contact from "./pages/Contact";
 
 // New page = start at the top (e.g. after clicking a footer link). Skipped for #hash links
 // such as /courses/:slug#enroll, which scroll to their own section. Query-only changes
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/doctor" element={<Doctor />} />
           <Route path="/courses" element={<Course />} />
           <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/sitemap" element={<Sitemap />} />

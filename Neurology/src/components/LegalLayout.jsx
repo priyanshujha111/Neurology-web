@@ -139,7 +139,6 @@ function scrollToSection(id, { smooth = false, focus = false } = {}) {
 
 function LegalLayout({
   title, // h1 text
-  documentTitle, // browser tab title
   sections,
   tocLabel, // accessible name for the table of contents
   breadcrumb = false, // "Home / <title>"
@@ -156,14 +155,6 @@ function LegalLayout({
   const mobileTocRef = useRef(null)
   const initialHash = useRef(hash)
   const sectionsRef = useRef(sections)
-
-  useEffect(() => {
-    const previousTitle = document.title
-    document.title = documentTitle
-    return () => {
-      document.title = previousTitle
-    }
-  }, [documentTitle])
 
   // On open: go to the #section in the URL if there is one, otherwise start at the top
   useEffect(() => {

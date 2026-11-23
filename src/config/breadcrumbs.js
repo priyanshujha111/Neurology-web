@@ -11,6 +11,7 @@ export const ROUTE_LABELS = {
   '/about': 'About',
   '/doctor': 'Doctors',
   '/courses': 'Courses',
+  '/contact': 'Contact Us',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms & Conditions',
   '/refund-policy': 'Refund Policy',

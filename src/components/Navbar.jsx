@@ -10,6 +10,7 @@ const links = [
   { to: '/about', label: 'About' },
   { to: '/courses', label: 'Courses' },
   { to: '/doctor', label: 'Doctors' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 const SCROLL_THRESHOLD = 12
@@ -189,7 +190,7 @@ function Navbar() {
           )}
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-8">{navItems}</nav>
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">{navItems}</nav>
 
         <div className="hidden lg:flex items-center justify-end gap-3">{buttons}</div>
 
