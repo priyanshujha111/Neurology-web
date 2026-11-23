@@ -1,70 +1,134 @@
-// Writes public/sitemap_index.xml (static routes + every neurology course page) and public/robots.txt.
+// Generates the SEO files in public/ (Vite copies them into dist/ on build):
+//   public/sitemap.xml        one <url> per public page + every neurology course detail page
+//   public/sitemap_index.xml  sitemap index that points at sitemap.xml
+//   public/robots.txt         crawl rules + Sitemap line
 //
-//   SITE_URL=https://your-domain.example npm run sitemap
+// Runs automatically before every build ("prebuild" in package.json). Run it alone with:
+//   npm run sitemap
 //
-// TODO: the production domain of the neurology site is not decided yet. Set SITE_URL when
-// running this (no domain is assumed here), then rebuild so the files land in dist/.
-// Needs Node 18+ (built-in fetch).
+// Domain: VITE_SITE_URL from .env (the same value src/config/site.js uses for canonical URLs).
+// SITE_URL=... overrides it for one run. Falls back to https://neurologycoursess.com.
+// Needs Node 20.12+ (process.loadEnvFile and built-in fetch).
+//
+// If the course API can't be reached, the course detail pages are left out and the build
+// carries on; the static pages are always written.
 
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+// Same filter the site uses (including EXCLUDE_SLUGS), so the sitemap lists exactly the
+// courses the site shows. Edit the course lists there, not here.
+import { API_URL, isNeurology } from '../src/data/courseFilter.js'
 
-const API_URL = 'https://24x7.medicalglobalacademy.com/api/course-list'
+const FALLBACK_SITE_URL = 'https://neurologycoursess.com'
+const API_TIMEOUT_MS = 15000
 
-// Copied from src/data/neurologyCourseApi.js (that file imports React, so it isn't imported
-// here). Keep NEURO_RE, INCLUDE_SLUGS and EXCLUDE_SLUGS in sync with it.
-const NEURO_RE =
-  /neuro|epilep|stroke|headache|migraine|parkinson|dementia|\beeg\b|\bemg\b|\bncv\b|movement[- ]disorder/i
-const INCLUDE_SLUGS = []
-const EXCLUDE_SLUGS = []
-
-function isNeurology(course) {
-  const slug = course.slug || ''
-  if (EXCLUDE_SLUGS.includes(slug)) return false
-  if (INCLUDE_SLUGS.includes(slug)) return true
-  return NEURO_RE.test(course.name || '') || NEURO_RE.test(slug.replace(/-/g, ' '))
-}
-
-// Keep in sync with the routes in src/App.jsx
-const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses', '/contact', '/terms', '/privacy', '/refund-policy', '/sitemap']
+// Public routes from src/App.jsx. Keep in sync when a page is added or removed.
+// Not listed: /courses/:slug (added from the API below) and "*" (404, noindex).
+const STATIC_PAGES = [
+  { path: '/', changefreq: 'weekly', priority: '1.0' },
+  { path: '/about', changefreq: 'monthly', priority: '0.8' },
+  { path: '/doctor', changefreq: 'monthly', priority: '0.8' },
+  { path: '/courses', changefreq: 'weekly', priority: '0.8' },
+  { path: '/contact', changefreq: 'monthly', priority: '0.8' },
+  { path: '/sitemap', changefreq: 'monthly', priority: '0.3' },
+  { path: '/terms', changefreq: 'yearly', priority: '0.3' },
+  { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+  { path: '/refund-policy', changefreq: 'yearly', priority: '0.3' },
+]
+const COURSE_CHANGEFREQ = 'weekly'
+const COURSE_PRIORITY = '0.7'
 
 const escapeXml = (s) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
 
-// Domain: SITE_URL if given, otherwise VITE_SITE_URL from .env (the same value the app uses
-// for canonical URLs).
+// --- Domain -----------------------------------------------------------------------------------
+
 try {
   process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)))
 } catch {
-  // no .env file
-}
-const siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
-if (!/^https?:\/\/[^/]+/.test(siteUrl)) {
-  console.error('Set SITE_URL to the full site address, e.g. SITE_URL=https://example.com npm run sitemap')
-  process.exit(1)
+  // no .env file: use SITE_URL / the fallback
 }
 
-const res = await fetch(API_URL)
-if (!res.ok) {
-  console.error(`Course API request failed: ${res.status}`)
-  process.exit(1)
+let siteUrl = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
+if (!/^https?:\/\/[^/]+$/.test(siteUrl)) {
+  if (siteUrl) console.warn(`[sitemap] Ignoring invalid site URL "${siteUrl}".`)
+  console.warn(`[sitemap] VITE_SITE_URL not set; using ${FALLBACK_SITE_URL}`)
+  siteUrl = FALLBACK_SITE_URL
 }
-const data = await res.json()
-const list = Array.isArray(data) ? data : data?.data || []
-const slugs = [...new Set(list.filter(isNeurology).map((c) => c.slug).filter(Boolean))]
 
-const paths = [...STATIC_ROUTES, ...slugs.map((slug) => `/courses/${encodeURIComponent(slug)}`)]
-const xml = [
+// Same rules as canonicalUrl() in src/config/site.js: home is "https://domain/", every other
+// page has no trailing slash.
+function absoluteUrl(path) {
+  let clean = String(path).replace(/\/{2,}/g, '/')
+  if (!clean.startsWith('/')) clean = `/${clean}`
+  if (clean.length > 1) clean = clean.replace(/\/+$/, '')
+  return `${siteUrl}${clean}`
+}
+
+// --- Course detail pages ------------------------------------------------------------------------
+
+async function fetchCourseSlugs() {
+  try {
+    const res = await fetch(API_URL, { signal: AbortSignal.timeout(API_TIMEOUT_MS) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+    const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []
+    return [...new Set(list.filter(isNeurology).map((c) => c.slug).filter(Boolean))]
+  } catch (error) {
+    console.warn(`[sitemap] Course API unavailable (${error.message}); course detail pages skipped.`)
+    return []
+  }
+}
+
+// --- Build the files -----------------------------------------------------------------------------
+
+const lastmod = new Date().toISOString().slice(0, 10) // build date, YYYY-MM-DD
+const slugs = await fetchCourseSlugs()
+
+const entries = [
+  ...STATIC_PAGES,
+  ...slugs.map((slug) => ({
+    path: `/courses/${encodeURIComponent(slug)}`,
+    changefreq: COURSE_CHANGEFREQ,
+    priority: COURSE_PRIORITY,
+  })),
+]
+
+const sitemapXml = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...paths.map((p) => `  <url><loc>${escapeXml(siteUrl + p)}</loc></url>`),
+  ...entries.map((e) =>
+    [
+      '  <url>',
+      `    <loc>${escapeXml(absoluteUrl(e.path))}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${e.changefreq}</changefreq>`,
+      `    <priority>${e.priority}</priority>`,
+      '  </url>',
+    ].join('\n'),
+  ),
   '</urlset>',
   '',
 ].join('\n')
 
-// robots.txt is replaced on every run with exactly these lines. The Sitemap line points at the
-// file written below (served at /sitemap_index.xml); siteUrl never ends in a slash.
-const robots = [
+const sitemapIndexXml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '  <sitemap>',
+  `    <loc>${escapeXml(`${siteUrl}/sitemap.xml`)}</loc>`,
+  `    <lastmod>${lastmod}</lastmod>`,
+  '  </sitemap>',
+  '</sitemapindex>',
+  '',
+].join('\n')
+
+// robots.txt is rewritten on every run with exactly these lines (the existing rules are kept).
+const robotsTxt = [
   'User-agent: *',
   'Allow: /',
   'Disallow: /wp-admin/',
@@ -75,8 +139,11 @@ const robots = [
 ].join('\n')
 
 const publicDir = new URL('../public/', import.meta.url)
-await writeFile(new URL('sitemap_index.xml', publicDir), xml)
-await writeFile(new URL('robots.txt', publicDir), robots)
+await writeFile(new URL('sitemap.xml', publicDir), sitemapXml)
+await writeFile(new URL('sitemap_index.xml', publicDir), sitemapIndexXml)
+await writeFile(new URL('robots.txt', publicDir), robotsTxt)
 
-console.log(`Wrote ${paths.length} URLs (${slugs.length} courses) to ${fileURLToPath(new URL('sitemap_index.xml', publicDir))}`)
-console.log(`Wrote ${fileURLToPath(new URL('robots.txt', publicDir))}`)
+console.log(
+  `[sitemap] ${siteUrl}: wrote public/sitemap.xml (${entries.length} URLs, ${slugs.length} courses), ` +
+    'public/sitemap_index.xml, public/robots.txt',
+)

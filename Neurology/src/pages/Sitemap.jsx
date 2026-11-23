@@ -76,16 +76,17 @@ function CoursesSkeleton() {
   return (
     <div aria-hidden="true" className="mt-6 animate-pulse motion-reduce:animate-none">
       <div className="flex flex-wrap gap-2.5">
-        {[24, 28, 32, 28].map((w, i) => (
-          <div key={i} className="h-9 rounded-full bg-slate-200" style={{ width: `${w * 4}px` }} />
+        {['w-24', 'w-28', 'w-32', 'w-28'].map((w, i) => (
+          <div key={i} className={`h-9 rounded-full bg-slate-200 ${w}`} />
         ))}
       </div>
       {[0, 1].map((g) => (
         <div key={g} className="mt-8">
           <div className="h-5 w-36 rounded bg-slate-200" />
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="h-4 rounded bg-slate-100" style={{ width: `${70 + ((i * 13) % 30)}%` }} />
+            {/* Uneven line lengths: 70 + ((i * 13) % 30) percent */}
+            {['w-[70%]', 'w-[83%]', 'w-[96%]', 'w-[79%]', 'w-[92%]', 'w-[75%]'].map((w, i) => (
+              <div key={i} className={`h-4 rounded bg-slate-100 ${w}`} />
             ))}
           </div>
         </div>

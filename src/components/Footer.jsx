@@ -178,8 +178,8 @@ function Footer() {
                   </Link>
                 </li>
               ))}
-              {/* Right after "Doctors": the full MGA catalogue on the main site */}
-              {group.heading === 'Explore' && (
+              {/* Right after "PG Diploma": the full MGA catalogue on the main site */}
+              {group.heading === 'Courses types' && (
                 <li className="pt-1">
                   <a
                     href={ALL_COURSES_URL}

@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
+import { BadgeCheck, BookOpenCheck, Brain, Globe, TrendingUp, Users } from 'lucide-react'
 import ImageLightbox from '../components/ImageLightbox.jsx'
 import ProtectedImage from '../components/ProtectedImage.jsx'
 import FaqSection from '../components/FaqSection.jsx'
-import { neurologyFaqs } from '../data/neurologyFaqs.js'
+import { homeFaqs } from '../data/homeFaqs.js'
 import DoctorCard from '../components/DoctorCard.jsx'
 import { trendingNeurologyCourses } from '../data/neurologyCourses.js'
-import { loadNeurologyCourses } from '../data/neurologyCourseApi.js'
+import { formatFee, loadNeurologyCourses } from '../data/neurologyCourseApi.js'
+import { buildHomeMainSchema, homeFaqSchema, homeMainSchema } from '../data/homeSchema.js'
 import SEO from '../components/SEO.jsx'
+
+const HOME_TITLE = 'Neurology Courses for Doctors | Online Fellowship & Diploma – Medical Global Academy'
+const HOME_DESCRIPTION =
+  'Advance your career with specialist-led neurology courses for doctors — CPD & ACTD-aligned online neurology training, fellowships and diplomas covering stroke, epilepsy, EEG/EMG and more.'
 
 // Gradient text for highlighted words: teal-ink to violet on light backgrounds, teal to cyan on dark
 const gradientLight = 'bg-linear-to-r from-teal-ink to-violet-brand bg-clip-text text-transparent'
@@ -25,11 +31,13 @@ const stats = [
 
 // Update these entries whenever the faculty list or specialities change.
 // Confirm faculty details and IDs before publishing them on the live website.
+// The names are also listed as Person entries in src/data/homeSchema.js; keep both in sync.
+const facultyTitle = 'Neurologist, MGA Faculty'
 const neurologyDoctors = [
-  { id: 'dr-sumit', name: 'Dr Sumit', specialty: 'Stroke Neurology', facultyId: 'TBD' },
-  { id: 'dr-ritik', name: 'Dr Ritik', specialty: 'Epilepsy & EEG', facultyId: 'TBD' },
-  { id: 'dr-ronak', name: 'Dr Ronak', specialty: 'Movement Disorders', facultyId: 'TBD' },
-  { id: 'dr-amit', name: 'Dr Amit', specialty: 'Neuromuscular & EMG', facultyId: 'TBD' },
+  { id: 'dr-sumit', name: 'Dr Sumit', title: facultyTitle, specialty: 'Stroke Neurology', facultyId: 'TBD' },
+  { id: 'dr-ritik', name: 'Dr Ritik', title: facultyTitle, specialty: 'Epilepsy & EEG', facultyId: 'TBD' },
+  { id: 'dr-ronak', name: 'Dr Ronak', title: facultyTitle, specialty: 'Movement Disorders', facultyId: 'TBD' },
+  { id: 'dr-amit', name: 'Dr Amit', title: facultyTitle, specialty: 'Neuromuscular & EMG', facultyId: 'TBD' },
 ]
 
 const hospitals = [
@@ -47,7 +55,7 @@ const pathwaySteps = [
     icon: '🎓',
     title: 'Enroll in Program',
     description:
-      'Choose from our neurology certificate and fellowship programs tailored for working medical professionals.',
+      'Choose from our neurology certificate and fellowship programs — flexible neurology courses for medical professionals at every career stage.',
   },
   {
     num: '02',
@@ -63,7 +71,7 @@ const pathwaySteps = [
     icon: '🩺',
     title: 'Practical Training',
     description:
-      'Practise EEG and EMG/NCV interpretation, work through stroke protocols, and apply what you learn to case-based neurology scenarios.',
+      'Practise EEG and EMG/NCV interpretation, work through stroke protocols, and apply what you learn — the hands-on core of our neurology training for doctors.',
   },
   {
     num: '04',
@@ -71,7 +79,7 @@ const pathwaySteps = [
     icon: '📜',
     title: 'Get Certified',
     description:
-      'Receive globally recognised certification to advance your medical career and open international opportunities.',
+      'Receive globally recognised certification through our online neurology training pathway to advance your medical career and open international opportunities.',
     badges: ['CPD', 'ACTD'],
   },
 ]
@@ -84,91 +92,118 @@ const pathwayHighlights = [
   'Expert faculty',
 ]
 
-// TODO: these are PLACEHOLDER testimonials for layout only, not real reviews.
-// Replace every entry with a real, consented review (name, role, hospital, text) before launch.
-// name is also the React key, so keep names unique.
-// EDIT THESE SAMPLE TESTIMONIALS before publishing.
-// Confirm each doctor's actual feedback and permission before displaying it publicly.
+// PLACEHOLDER NAMES - replace with real, approved doctor names and quotes before launch.
+// Course-specific quotes from the Home SEO document. Do NOT add these to any JSON-LD schema.
+// name is also the React key, so keep names unique. role shows the program on the card.
 const testimonials = [
   {
-    quote: 'The learning experience helped me explore neurology topics in a more structured way. I can update this text with my own feedback.',
-    name: 'Dr Meet Jha',
-    role: 'Medical Professional',
+    quote:
+      'My learning experience with Medical Global Academy has been valuable. The Fellowship in Clinical Neurology helped me strengthen my understanding of neurological disorders, clinical assessment and modern diagnostic approaches. I also appreciated the structured learning format.',
+    name: 'Dr Rohan Mehta',
+    role: 'Fellowship in Clinical Neurology',
     rating: 5,
   },
   {
-    quote: 'The course content was easy to follow, and the practical examples made the topics more engaging. Replace this with the doctor’s approved feedback.',
-    name: 'Dr Rishu',
-    role: 'Medical Professional',
+    quote:
+      'I was looking for a flexible program to expand my knowledge of neurology. The PG Diploma in Clinical Neurology at Medical Global Academy offered an organized learning experience that helped me explore important neurological concepts alongside my professional responsibilities.',
+    name: 'Dr Anjali Verma',
+    role: 'PG Diploma in Clinical Neurology',
     rating: 5,
   },
   {
-    quote: 'I appreciated the organised learning material and the opportunity to revisit important concepts. Update this with the actual review.',
-    name: 'Dr Suraj',
-    role: 'Medical Professional',
+    quote:
+      'The Fellowship in Pediatric Neurology helped me explore various childhood neurological conditions, including epilepsy and neurodevelopmental disorders. I found the academic content useful for expanding my knowledge of this specialized field.',
+    name: 'Dr Sandeep Rao',
+    role: 'Fellowship in Pediatric Neurology',
     rating: 5,
   },
   {
-    quote: 'The sessions offered a useful way to review key concepts and connect them with clinical learning. Replace this sample with approved feedback.',
-    name: 'Dr Chandramani',
-    role: 'Medical Professional',
+    quote:
+      'Medical Global Academy provided me with an opportunity to explore neuropathology in greater depth. The fellowship helped me understand the relationship between neurological diseases and pathological processes through a structured academic approach.',
+    name: 'Dr Neha Kapoor',
+    role: 'Fellowship in Neuropathology',
     rating: 5,
   },
   {
-    quote: 'The learning format was clear and convenient to follow alongside my other responsibilities. Edit this text to reflect the real experience.',
-    name: 'Dr Neeraj',
-    role: 'Medical Professional',
+    quote:
+      'I had a positive academic learning experience with Medical Global Academy. The Fellowship in Sleep Medicine introduced me to important aspects of sleep physiology, sleep-related disorders and their connection with neurological health.',
+    name: 'Dr Imran Sheikh',
+    role: 'Fellowship in Sleep Medicine',
     rating: 5,
   },
   {
-    quote: 'The programme gave me an opportunity to revisit important topics and build my understanding step by step. Replace this with the actual review.',
-    name: 'Dr Amee',
-    role: 'Medical Professional',
+    quote:
+      'What I appreciated most about this fellowship was its coverage of stroke, epilepsy, movement disorders and neurodegenerative diseases. It helped me develop a more systematic understanding of different neurological conditions.',
+    name: 'Dr Pooja Nair',
+    role: 'Fellowship in Clinical Neurology',
+    rating: 5,
+  },
+  {
+    quote:
+      'Balancing clinical responsibilities with further education can be challenging. The flexible learning approach of this program made it convenient to continue learning while managing my professional commitments.',
+    name: 'Dr Vikram Singh',
+    role: 'PG Diploma in Clinical Neurology',
+    rating: 5,
+  },
+  {
+    quote:
+      'My experience with Medical Global Academy encouraged me to explore pediatric neurology more deeply. The program covered important areas such as childhood epilepsy, developmental conditions and other pediatric neurological disorders.',
+    name: 'Dr Kavita Joshi',
+    role: 'Fellowship in Pediatric Neurology',
+    rating: 5,
+  },
+  {
+    quote:
+      'The course helped me understand the clinical importance of sleep disorders and their association with neurological conditions. It was a valuable opportunity to expand my academic knowledge in this evolving specialty.',
+    name: 'Dr Arjun Patel',
+    role: 'Fellowship in Sleep Medicine',
+    rating: 5,
+  },
+  {
+    quote:
+      'Overall, my experience with Medical Global Academy was academically valuable. The Fellowship in Clinical Neurology covered several important areas of modern neurology and encouraged me to continue developing my clinical knowledge.',
+    name: 'Dr Meera Iyer',
+    role: 'Fellowship in Clinical Neurology',
     rating: 5,
   },
 ]
-// icon = SVG path(s) drawn on a 24x24 grid (stroke icons)
+// "Why Choose Us" cards, shown in order as 01–06. icon = a lucide-react component.
+// Cards 01–04 use the Home SEO copy; 05–06 complete the 3x2 grid.
 const features = [
   {
-    icon: 'M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1 M9.5 10a3 3 0 100-6 3 3 0 000 6z M21 19v-1a4 4 0 00-3-3.87 M16 4.13a3 3 0 010 5.74',
-    title: 'Expert Faculty',
-    description: 'Learn from experienced neurologists who teach from real clinical practice.',
+    icon: Users,
+    title: 'Expert-Led Mentorship',
+    description:
+      'Learn directly from practising neurologists through structured neurology training programs built on real clinical experience and mentorship.',
   },
   {
-    icon: 'M22 12h-4l-3 9L9 3l-3 9H2',
+    icon: Brain,
     title: 'Advanced Training',
-    description: 'Case-based modules that go beyond theory into day-to-day decision making.',
+    description:
+      'Case-based modules from our advanced neurology courses that go beyond theory into day-to-day clinical decision-making.',
   },
   {
-    icon: 'M12 15a6 6 0 100-12 6 6 0 000 12z M8.2 13.9L7 22l5-3 5 3-1.2-8.1',
-    title: 'Certified Programs',
-    description: 'Earn a certificate on completion to support your professional profile.',
+    icon: BadgeCheck,
+    title: 'Recognised Certification',
+    description:
+      'Every program carries CPD and ACTD-aligned certification, giving your training global recognition and credibility.',
   },
   {
-    icon: 'M12 21a9 9 0 100-18 9 9 0 000 18z M3 12h18 M12 3a14 14 0 010 18 M12 3a14 14 0 000 18',
-    title: 'Global Opportunities',
-    description: 'Skills and knowledge that are relevant to neurology practice worldwide.',
+    icon: Globe,
+    title: 'Learn From Anywhere',
+    description:
+      'Flexible, fully remote neurology courses online, built for doctors balancing clinical duties with continuing education.',
   },
   {
-    icon: 'M4 19.5A2.5 2.5 0 016.5 17H20 M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z',
+    icon: BookOpenCheck,
     title: 'Advanced Curriculum',
     description: 'Regularly updated content aligned with current neurology guidelines.',
   },
   {
-    icon: 'M3 17l6-6 4 4 8-8 M15 7h6v6',
+    icon: TrendingUp,
     title: 'Career Growth',
     description: 'Strengthen your expertise and take the next step in your medical career.',
   },
-]
-
-// Bento grid placement, by index into `features`. The first card is the large dark one.
-const bentoLayout = [
-  'sm:col-span-2 lg:col-span-2 lg:row-span-2',
-  'lg:col-span-2',
-  '',
-  '',
-  '',
-  'sm:col-span-2 lg:col-span-3',
 ]
 
 const uploads = 'https://medicalglobalacademy.com/wp-content/uploads'
@@ -178,18 +213,29 @@ const uploads = 'https://medicalglobalacademy.com/wp-content/uploads'
 // certificate up to fill the screen, while the logos open at their natural size. To serve a
 // sharper certificate in the lightbox, drop it into public/certificates/ and add one line,
 // e.g. fullSrc: '/certificates/cpd-certificate.png'.
+// href = where a click on the card goes (new tab); linkLabel = its screen-reader name.
+// Change the two URLs here; each card picks one of them.
+const CPD_URL = 'https://directory.cpdstandards.com/providers/medical-global-academy/'
+const ACTD_URL = 'https://www.actd.us/medicalglobalacademy/'
+const CPD_LINK_LABEL = "View Medical Global Academy's CPD accreditation (opens in a new tab)"
+const ACTD_LINK_LABEL = "View Medical Global Academy's ACTD accreditation (opens in a new tab)"
+
 const accreditations = [
   {
     src: `${uploads}/2026/09/WhatsApp-Image-2026-09-25-at-4.27.09-PM.jpeg`,
     kind: 'logo',
     title: 'CPD Accredited Badge',
     alt: 'Accredited CPD & Training Excellence badge, PDCD1106 Dual Training & CPD Accreditation',
+    href: CPD_URL,
+    linkLabel: CPD_LINK_LABEL,
   },
   {
     src: `${uploads}/2026/09/WhatsApp-Image-2026-09-24-at-12.17.06-PM.jpeg`,
     kind: 'logo',
     title: 'ACTD Member Seal',
     alt: 'ACTD — American Council of Training and Development eagle seal',
+    href: ACTD_URL,
+    linkLabel: ACTD_LINK_LABEL,
   },
   {
     src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-10.15.41-AM.jpeg`,
@@ -198,6 +244,8 @@ const accreditations = [
     height: 726,
     title: 'CPD Accreditation Certificate',
     alt: 'Official Certificate of CPD Accreditation certifying that Medical Global Academy has achieved Dual CPD & Provider of Training Excellence status with The CPD Standards Office, provider number PDCD1106, valid 2026–2028',
+    href: CPD_URL,
+    linkLabel: CPD_LINK_LABEL,
   },
   {
     src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-5.58.43-PM.jpeg`,
@@ -206,25 +254,10 @@ const accreditations = [
     height: 1236,
     title: 'ACTD Certificate of Accreditation',
     alt: 'American Council of Training and Development Certificate of Accreditation certifying Medical Global Academy as an accredited professional training institution, accreditation number GNA452N, valid until September 12, 2027',
+    href: ACTD_URL,
+    linkLabel: ACTD_LINK_LABEL,
   },
 ]
-
-function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
-  )
-}
 
 const checkPath = 'M3 8.5l3.5 3.5 6.5-7'
 
@@ -254,34 +287,52 @@ function AccreditationCard({ item, onOpen, onError }) {
   // Every card is the same 3:2 white tile. The image sits in an absolute box so its intrinsic
   // size can't stretch the card. Logos are centred with white space around them and are only
   // ever scaled down (max-* with auto size); certificates fill the tile with a small even inset.
+  //
+  // The card is a wrapper with two siblings: a link covering the whole tile (opens item.href in a
+  // new tab) and the zoom button on top (opens the lightbox). They are siblings, not nested,
+  // because a <button> inside an <a> is invalid HTML; the button also stops its click so it can
+  // never reach the link. The link's focus ring is drawn on the wrapper (has-[>a:focus-visible])
+  // because the wrapper's overflow-hidden would clip a ring drawn on the link itself.
   const isLogo = item.kind === 'logo'
+
+  const openPreview = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    onOpen(item)
+  }
+
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(item)}
-      aria-label={`View ${item.title} in full size`}
-      className={`group relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-slate-200 border-t-2 border-t-teal-brand bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow ${focusRing}`}
-    >
-      <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
-        <ProtectedImage
-          src={item.src}
-          alt={item.alt}
-          loading="lazy"
-          decoding="async"
-          onError={() => onError(item.src)}
-          className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
-        />
-      </span>
-      {/* Zoom cue: on hover/focus for mouse users, always visible on touch screens (no hover there). */}
-      <span
-        aria-hidden="true"
-        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-ink/85 text-teal-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 sm:right-2 sm:top-2 sm:h-8 sm:w-8 [@media(hover:none)]:opacity-100"
+    <div className="group relative block aspect-[3/2] w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 border-t-2 border-t-teal-brand bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-glow has-[>a:focus-visible]:ring-2 has-[>a:focus-visible]:ring-teal-brand has-[>a:focus-visible]:ring-offset-2">
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.linkLabel}
+        className="absolute inset-0 focus:outline-none"
       >
-        <svg viewBox="0 0 24 24" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
+        <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
+          <ProtectedImage
+            src={item.src}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => onError(item.src)}
+            className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
+          />
+        </span>
+      </a>
+      {/* Zoom button: on hover/focus for mouse users, always visible on touch screens (no hover there). */}
+      <button
+        type="button"
+        onClick={openPreview}
+        aria-label={`View ${item.title} in full size`}
+        className="absolute right-1 top-1 z-10 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-ink/85 text-teal-brand opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-cyan-glow sm:right-2 sm:top-2 sm:h-8 sm:w-8 [@media(hover:none)]:opacity-100"
+      >
+        <svg viewBox="0 0 24 24" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
           <path d="M11 18a7 7 0 100-14 7 7 0 000 14z M20 20l-4-4 M11 8v6 M8 11h6" />
         </svg>
-      </span>
-    </button>
+      </button>
+    </div>
   )
 }
 
@@ -306,9 +357,15 @@ function AccreditationSection() {
           </h2>
         </div>
 
-        <div className="mx-auto grid max-w-4xl grid-cols-2 gap-4 sm:gap-6">
+        {/* Below md: one swipeable row that bleeds to the screen edges (-mx/px cancel the
+            container padding, so the page never scrolls sideways; only this row does). py-2 leaves
+            room for the hover lift inside the scroll box. md: 2x2 (four in a row is too small to
+            read the certificates at tablet width). lg+: all four in one equal-width row. */}
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-6 sm:px-6 md:mx-auto md:grid md:max-w-4xl md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:py-0 lg:max-w-none lg:grid-cols-4">
           {items.map((item) => (
-            <AccreditationCard key={item.src} item={item} onOpen={setOpenItem} onError={markFailed} />
+            <div key={item.src} className="w-[80vw] shrink-0 snap-center md:w-auto">
+              <AccreditationCard item={item} onOpen={setOpenItem} onError={markFailed} />
+            </div>
           ))}
         </div>
       </div>
@@ -711,7 +768,7 @@ function TestimonialCard({ t }) {
       </div>
 
       {/* Review */}
-      <p className="mt-4 line-clamp-4 flex-1 text-[15px] leading-relaxed text-body">{t.quote}</p>
+      <p className="mt-4 line-clamp-7 flex-1 text-[15px] leading-relaxed text-body">{t.quote}</p>
 
       <div className="my-5 h-px bg-slate-200" />
 
@@ -777,36 +834,65 @@ const badgeTone = {
   NEW: 'bg-cyan-glow/25 text-indigo-deep ring-1 ring-cyan-glow/60',
 }
 
-// Live API data picked by slug; badges and fallback descriptions come from neurologyCourses.js.
-// Courses that fail to load or aren't found are skipped, and the section hides if none load.
+// Image area at the top of a Trending Courses card. Same 776:450 ratio as the API images and the
+// Courses page cards, so nothing is cropped and the layout never jumps:
+//   pending (API still loading)    -> grey pulsing block
+//   image URL that loads           -> the course image (object-cover)
+//   no image, or the image fails   -> soft teal block with a brain icon (never a broken image)
+// Remount it with key={src} so a new URL clears an earlier error.
+function TrendingCourseImage({ src, alt, pending }) {
+  const [failed, setFailed] = useState(false)
+
+  let content
+  if (pending) {
+    content = <div className="absolute inset-0 animate-pulse bg-slate-200 motion-reduce:animate-none" />
+  } else if (src && !failed) {
+    content = (
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-cover"
+      />
+    )
+  } else {
+    content = (
+      <div className="absolute inset-0 flex items-center justify-center bg-teal-brand/10 text-teal-ink">
+        <Brain className="h-12 w-12 opacity-70" strokeWidth={1.5} aria-hidden="true" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative aspect-[776/450] overflow-hidden bg-slate-100" aria-busy={pending || undefined}>
+      {content}
+    </div>
+  )
+}
+
+// Cards are matched to the live API by slug. Badge, title and description come from
+// neurologyCourses.js (the Home SEO copy, which also feeds the Course JSON-LD); the fee and image
+// come from the API, with the local price as the fee fallback.
+//   loading -> all cards render at once with their text and local price; images show a skeleton
+//   ready   -> API fee + image; a course missing from the API is skipped (its page would 404),
+//              and the section hides if none are found
+//   error   -> all cards still render from local data, with the image fallback
 function TrendingCourses() {
-  const [cards, setCards] = useState(null) // null while loading
+  const [api, setApi] = useState({ status: 'loading', list: [] })
 
   useEffect(() => {
     let active = true
 
     loadNeurologyCourses()
       .then((list) => {
-        if (!active) return
-        setCards(
-          trendingNeurologyCourses.flatMap((item) => {
-            const course = list.find((c) => c.slug === item.slug)
-            if (!course) return []
-            return [
-              {
-                ...item,
-                title: course.title,
-                fee: course.fee,
-                description: course.description || item.description || '',
-              },
-            ]
-          }),
-        )
+        if (active) setApi({ status: 'ready', list })
       })
       .catch((err) => {
         if (!active) return
         console.error('Could not load trending courses:', err)
-        setCards([])
+        setApi({ status: 'error', list: [] })
       })
 
     return () => {
@@ -814,42 +900,42 @@ function TrendingCourses() {
     }
   }, [])
 
-  if (cards && cards.length === 0) return null
+  const cards = trendingNeurologyCourses.flatMap((item) => {
+    const local = { ...item, fee: formatFee(item.price), image: '' }
+    if (api.status !== 'ready') return [local]
+    const course = api.list.find((c) => c.slug === item.slug)
+    if (!course) return []
+    return [
+      {
+        ...local,
+        title: item.title || course.title,
+        fee: course.fee || local.fee,
+        description: item.description || course.description || '',
+        image: course.image,
+      },
+    ]
+  })
+
+  if (cards.length === 0) return null
 
   return (
     <section id="courses" className="bg-white py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <SectionHeading>Trending Courses</SectionHeading>
-        <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          aria-busy={cards === null}
-        >
-          {cards === null
-            ? trendingNeurologyCourses.map((item) => (
-                <div key={item.slug} aria-hidden="true" className={`${cardClass} animate-pulse`}>
-                  <div className="h-1.5 bg-slate-200" />
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="h-6 w-20 rounded-md bg-slate-200" />
-                    <div className="mt-4 h-6 w-3/4 rounded bg-slate-200" />
-                    <div className="mt-3 space-y-2">
-                      <div className="h-3.5 rounded bg-slate-100" />
-                      <div className="h-3.5 rounded bg-slate-100" />
-                      <div className="h-3.5 w-2/3 rounded bg-slate-100" />
-                    </div>
-                    <div className="mt-5 flex justify-between border-t border-slate-100 pt-4">
-                      <div className="h-4 w-24 rounded bg-slate-100" />
-                      <div className="h-4 w-16 rounded bg-slate-200" />
-                    </div>
-                    <div className="mt-6 flex gap-3">
-                      <div className="h-9 flex-1 rounded-lg bg-slate-200" />
-                      <div className="h-9 flex-1 rounded-lg bg-slate-200" />
-                    </div>
-                  </div>
-                </div>
-              ))
-            : cards.map((course) => (
+        <p className="mx-auto -mt-6 mb-12 max-w-2xl text-center leading-relaxed text-slate-600">
+          Explore our most sought-after neurology courses online, chosen by doctors advancing their
+          specialty.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {cards.map((course) => (
                 <div key={course.slug} className={cardClass}>
                   <div className="h-1.5 bg-linear-to-r from-teal-brand to-violet-brand" />
+                  <TrendingCourseImage
+                    key={course.image || 'none'}
+                    src={course.image}
+                    alt={`${course.title} course – Medical Global Academy`}
+                    pending={api.status === 'loading'}
+                  />
                   <div className="flex flex-1 flex-col p-6">
                     <span
                       className={`self-start rounded-md px-2.5 py-1 text-xs font-bold tracking-wider ${badgeTone[course.badge] ?? course.badgeClass}`}
@@ -861,7 +947,7 @@ function TrendingCourses() {
                     </h3>
                     {/* flex-1 on a wrapper, not the clamped <p>, or a 4th line peeks out below the clamp */}
                     <div className="mt-2 flex-1">
-                      <p className="text-sm text-slate-600 line-clamp-3">{course.description}</p>
+                      <p className="text-sm text-slate-600 line-clamp-6">{course.description}</p>
                     </div>
                     <dl className="mt-5 flex items-baseline justify-between gap-3 border-t border-slate-100 pt-4">
                       <dt className="text-xs text-slate-500">Registration Fee</dt>
@@ -890,32 +976,32 @@ function TrendingCourses() {
   )
 }
 
-// Decorative mini network for the large "Why choose us" card
-function BentoNetwork() {
-  const pts = [
-    [30, 120], [80, 70], [140, 100], [190, 40], [240, 90], [200, 150], [120, 160], [260, 150],
-  ]
-  const links = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2], [2, 6], [6, 0], [5, 7], [4, 7], [1, 3]]
-  return (
-    <svg aria-hidden="true" viewBox="0 0 290 190" className="pointer-events-none absolute top-10 -right-6 w-2/3 max-w-[300px] opacity-50">
-      <g className="stroke-teal-brand" strokeOpacity="0.35" strokeWidth="1">
-        {links.map(([a, b]) => (
-          <line key={`${a}-${b}`} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} />
-        ))}
-      </g>
-      {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 4 : 2.5} className={i % 3 === 0 ? 'fill-cyan-glow' : 'fill-violet-soft'} />
-      ))}
-    </svg>
-  )
-}
-
 function NeurologyHome() {
   const statsRef = useRef(null)
   const [statsVisible, setStatsVisible] = useState(false)
   const [activeDoctor, setActiveDoctor] = useState(null)
   const [blinkCount, setBlinkCount] = useState(0)
   const [activeStep, setActiveStep] = useState(null)
+  const [mainSchema, setMainSchema] = useState(homeMainSchema)
+
+  // Add the API course images to the Course JSON-LD once they load. loadNeurologyCourses() is
+  // cached, so this shares the single request TrendingCourses makes. On failure the schema simply
+  // stays without images (TrendingCourses already logs the error).
+  useEffect(() => {
+    let active = true
+    loadNeurologyCourses()
+      .then((list) => {
+        if (!active) return
+        const imagesBySlug = Object.fromEntries(
+          list.filter((c) => c.image).map((c) => [c.slug, c.image]),
+        )
+        setMainSchema(buildHomeMainSchema(imagesBySlug))
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   const selectDoctor = (i) => {
     setActiveDoctor(i)
@@ -941,9 +1027,10 @@ function NeurologyHome() {
   return (
     <div className="font-body text-body">
       <SEO
-        title="Neurology Courses | Medical Global Academy"
-        description="Online fellowship, PG diploma and certificate courses in neurology from Medical Global Academy, taught by practising neurologists."
+        title={HOME_TITLE}
+        description={HOME_DESCRIPTION}
         canonical="/"
+        jsonLd={[mainSchema, homeFaqSchema]}
       />
       {/* 1. Hero */}
       {/* Top padding = fixed navbar height (Navbar is fixed on Home: py-3 + 44px logo + 1px border,
@@ -987,9 +1074,11 @@ function NeurologyHome() {
               </span>
             </h1>
             <p className="mb-10 max-w-[540px] text-base leading-relaxed text-slate-300 md:text-lg motion-safe:animate-fade-up [animation-delay:200ms]">
-              Specialist-led, case-based training in stroke, epilepsy, headache, movement disorders
-              and neuromuscular disease, with practical EEG and EMG interpretation. Learn online and
-              grow your career with expert guidance.
+              Our neurology courses for doctors combine specialist-led, case-based training in
+              stroke, epilepsy, headache, movement disorders and neuromuscular disease, with
+              hands-on EEG and EMG interpretation. Built as advanced online neurology training for
+              working medical professionals, these programs let you learn at your own pace and grow
+              your career with expert guidance.
             </p>
             <div className="flex flex-col justify-start gap-4 sm:flex-row motion-safe:animate-fade-up [animation-delay:300ms]">
               <Link
@@ -1053,64 +1142,83 @@ function NeurologyHome() {
       {/* 3. Accreditation */}
       <AccreditationSection />
 
-      {/* 4. Doctors preview */}
-      <section className="bg-white py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <Eyebrow center>Our Medical Experts</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
-              Meet Our <span className={gradientLight}>Expert Doctors</span>
+      {/* 4. Why choose us — centred header, then a uniform 1 / 2 / 3-column card grid */}
+      <section className="bg-white py-20 md:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {/* Header: eyebrow → heading → subtext → badge pills → CTA */}
+          <div className="mx-auto max-w-3xl text-center">
+            <Eyebrow center>Why Choose Us</Eyebrow>
+            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl">
+              Why Choose <span className={gradientLight}>Medical Global Academy</span>
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
-              Our team of experienced neurologists and medical specialists provides advanced
-              training and academic excellence.
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">
+              We offer professional neurology courses and specialist-led neurology education
+              designed to help healthcare professionals advance their careers with confidence.
             </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {neurologyDoctors.map((doctor, i) => (
-              <DoctorCard
-                key={activeDoctor === i ? `${doctor.id}-${blinkCount}` : doctor.id}
-                doctor={doctor}
-                selected={activeDoctor === i}
-                onSelect={() => selectDoctor(i)}
-              />
-            ))}
-          </div>
+            <ul className="mt-6 flex flex-wrap items-center justify-center gap-2.5" aria-label="Accreditations">
+              {['CPD', 'ACTD'].map((badge) => (
+                <li
+                  key={badge}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-teal-brand/30 bg-teal-brand/5 px-3.5 py-1 text-sm font-semibold text-ink"
+                >
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-teal-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={checkPath} />
+                  </svg>
+                  {badge} Accredited
+                </li>
+              ))}
+            </ul>
 
-          {/* Confirm each doctor's credentials before describing the team as verified. */}
-          <p className="mt-10 text-center text-sm text-slate-600">
-            All doctors are verified · CPD &amp; ACTD accredited
-          </p>
-        </div>
-      </section>
-
-      {/* 5. Hospital partners */}
-      <section className="bg-page py-14 border-y border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs uppercase tracking-[0.25em] text-slate-600 font-semibold mb-8">
-            Our Hospital Partners
-          </p>
-        </div>
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-            {[...hospitals, ...hospitals, ...hospitals, ...hospitals].map((name, i) => (
-              <span
-                key={`${name}-${i}`}
-                aria-hidden={i >= hospitals.length}
-                className="shrink-0 whitespace-nowrap px-8 font-display text-lg font-semibold text-slate-500 transition-colors hover:text-indigo-deep md:px-12 md:text-xl"
+            <div className="mt-8">
+              <Link
+                to="/courses"
+                className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
               >
-                {name}
-              </span>
-            ))}
+                Explore Courses
+                <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </Link>
+            </div>
           </div>
+
+          {/* Cards: same padding, border, radius and shadow everywhere; grid rows stretch and
+              each card is h-full, so cards in a row always share one height. No text clamping. */}
+          <ul className="mt-14 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {features.map((feature, i) => {
+              const FeatureIcon = feature.icon
+              return (
+                <li key={feature.title} className="h-full">
+                  <article className="group relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-teal-brand/50 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-7">
+                    {/* Number badge, top-right */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-5 top-5 rounded-md bg-page px-2 py-0.5 font-display text-xs font-semibold tracking-wider text-slate-500 ring-1 ring-slate-200 transition-colors duration-300 group-hover:bg-teal-brand/10 group-hover:text-teal-ink group-hover:ring-teal-brand/30"
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+
+                    {/* Icon in a teal-tinted square; fills teal on hover */}
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-teal-brand/10 text-teal-ink ring-1 ring-teal-brand/20 transition-colors duration-300 group-hover:bg-teal-brand group-hover:text-ink">
+                      <FeatureIcon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+
+                    <h3 className="mt-5 pr-10 font-display text-lg font-semibold leading-snug text-ink">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600 md:text-[15px]">
+                      {feature.description}
+                    </p>
+                  </article>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* 6. Trending courses */}
-      <TrendingCourses />
-
-      {/* 7. Career Pathway — vertical timeline (alternating on desktop, stacked on mobile) */}
+      {/* 5. Career Pathway — vertical timeline (alternating on desktop, stacked on mobile) */}
       <section className="relative overflow-hidden bg-page py-20 md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
@@ -1121,8 +1229,8 @@ function NeurologyHome() {
               Your Path to <span className={gradientLight}>Medical Excellence</span>
             </h2>
             <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
-              A structured, four-stage learning journey designed to take medical professionals from
-              enrolment to globally recognised certification.
+              A structured, four-stage journey through our neurology learning programs, designed to
+              take medical professionals from enrolment to globally recognised certification.
             </p>
           </div>
 
@@ -1237,109 +1345,61 @@ function NeurologyHome() {
         </div>
       </section>
 
-      {/* 8. Why choose us — bento grid */}
-      <section className="relative overflow-hidden bg-white py-20 md:py-24">
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-            <div>
-              <Eyebrow>Why Choose Us</Eyebrow>
-              <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl">
-                Why Choose <span className={gradientLight}>Medical Global Academy</span>
-              </h2>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">
-                We provide specialist-led neurology education designed to help healthcare
-                professionals advance their careers with confidence.
-              </p>
-            </div>
+      {/* 6. Trending courses */}
+      <TrendingCourses />
 
-            <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-              {['CPD', 'ACTD'].map((badge) => (
-                <span
-                  key={badge}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-teal-brand/30 bg-teal-brand/5 px-3 py-1.5 text-sm font-semibold text-ink"
-                >
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-teal-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={checkPath} />
-                  </svg>
-                  {badge} Accredited
-                </span>
-              ))}
-              <Link
-                to="/courses"
-                className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
+      {/* 7. Hospital partners */}
+      <section className="bg-page py-14 border-y border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <p className="text-center text-xs uppercase tracking-[0.25em] text-slate-600 font-semibold mb-8">
+            Our Hospital Partners
+          </p>
+        </div>
+        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+            {[...hospitals, ...hospitals, ...hospitals, ...hospitals].map((name, i) => (
+              <span
+                key={`${name}-${i}`}
+                aria-hidden={i >= hospitals.length}
+                className="shrink-0 whitespace-nowrap px-8 font-display text-lg font-semibold text-slate-500 transition-colors hover:text-indigo-deep md:px-12 md:text-xl"
               >
-                Explore Courses
-                <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </div>
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Doctors preview */}
+      <section className="bg-white py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <Eyebrow center>Our Medical Experts</Eyebrow>
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
+              Meet Our <span className={gradientLight}>Expert Doctors</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-slate-600">
+              Our team of experienced neurologists and medical specialists delivers advanced
+              neurology education for doctors, combining clinical expertise with academic
+              excellence.
+            </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {features.map((feature, i) => {
-              const large = i === 0
-              const wide = i === features.length - 1
-              return (
-                <article
-                  key={feature.title}
-                  className={`group relative flex overflow-hidden rounded-xl border p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow ${bentoLayout[i]} ${
-                    large
-                      ? 'min-h-72 flex-col justify-end border-teal-brand/25 bg-neuro-dark text-white md:p-8'
-                      : `border-slate-200 bg-white shadow-card hover:border-teal-brand/50 ${
-                          wide ? 'flex-col sm:flex-row sm:items-center sm:gap-6' : 'flex-col'
-                        }`
-                  }`}
-                >
-                  {large && <BentoNetwork />}
-
-                  {/* Small number */}
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute right-5 top-4 font-display text-sm font-semibold ${
-                      large ? 'text-white/40' : 'text-slate-400'
-                    }`}
-                  >
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-
-                  {/* Icon */}
-                  <div
-                    className={`relative flex shrink-0 items-center justify-center rounded-lg transition-colors duration-300 ${
-                      large
-                        ? 'h-14 w-14 bg-teal-brand text-ink'
-                        : 'h-12 w-12 bg-teal-brand/10 text-teal-ink group-hover:bg-teal-brand group-hover:text-ink'
-                    }`}
-                  >
-                    <Icon path={feature.icon} className={large ? 'h-7 w-7' : 'h-6 w-6'} />
-                  </div>
-
-                  <div className={`relative ${wide ? 'mt-5 sm:mt-0' : large ? 'mt-auto pt-10' : 'mt-5'}`}>
-                    <h3
-                      className={`font-display font-semibold ${
-                        large ? 'text-2xl text-white md:text-3xl' : 'text-lg text-ink'
-                      }`}
-                    >
-                      {feature.title}
-                    </h3>
-                    <p
-                      className={`mt-2 leading-relaxed ${
-                        large ? 'max-w-sm text-base text-slate-300 md:text-lg' : 'text-sm text-slate-600'
-                      }`}
-                    >
-                      {feature.description}
-                    </p>
-                  </div>
-
-                  {/* Bottom accent line grows on hover */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-teal-brand to-violet-brand transition-transform duration-500 group-hover:scale-x-100"
-                  />
-                </article>
-              )
-            })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {neurologyDoctors.map((doctor, i) => (
+              <DoctorCard
+                key={activeDoctor === i ? `${doctor.id}-${blinkCount}` : doctor.id}
+                doctor={doctor}
+                selected={activeDoctor === i}
+                onSelect={() => selectDoctor(i)}
+              />
+            ))}
           </div>
+
+          {/* Confirm each doctor's credentials before describing the team as verified. */}
+          <p className="mt-10 text-center text-sm text-slate-600">
+            All doctors are verified · CPD &amp; ACTD accredited
+          </p>
         </div>
       </section>
 
@@ -1352,8 +1412,8 @@ function NeurologyHome() {
             </h2>
             <AccentRule center />
             <p className="mx-auto mt-5 max-w-2xl leading-relaxed text-slate-600">
-              Hear from healthcare professionals who advanced their careers with our
-              specialist-led programs.
+              Hear from healthcare professionals who advanced their careers through our neurology
+              courses for medical professionals.
             </p>
           </div>
         </div>
@@ -1365,7 +1425,7 @@ function NeurologyHome() {
         variant="dark"
         defaultOpen={0}
         title="Frequently asked questions from our students"
-        items={neurologyFaqs}
+        items={homeFaqs}
       />
     </div>
   )

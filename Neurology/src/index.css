@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
+/* Plain :hover, which also applies after a tap on touch screens. Tailwind's own hover: only
+   applies on devices that can hover. Used by the FAQ, doctor cards and testimonials strip,
+   which were designed with plain :hover. */
+@custom-variant always-hover (&:hover);
+
 /* Neurology brand tokens. Every colour and font on the site comes from here.
-   `static` emits all of these as CSS variables, so component <style> blocks and SVG
+   `static` emits all of these as CSS variables, so arbitrary values and SVG
    gradients can use var(--color-...) too, not only Tailwind classes. */
 @theme static {
   --color-ink: #0b1020;
@@ -17,19 +22,73 @@
   --color-page: #f6f7fb;
   --color-body: #334155;
 
+  /* Exact hex neutrals used by the FAQ and doctor cards. Tailwind v4's slate-* are oklch
+     approximations of these, so they get their own tokens to keep the colours identical. */
+  --color-line: #e2e8f0;
+  --color-muted: #475569;
+  --color-mist: #cbd5e1;
+  --color-mist-dim: #a8b3c7;
+
+  /* Brand colours mixed with white (borders, rings and tinted fills on light cards) */
+  --color-teal-tint-55: color-mix(in srgb, var(--color-teal-brand) 55%, white);
+  --color-teal-tint-50: color-mix(in srgb, var(--color-teal-brand) 50%, white);
+  --color-teal-tint-40: color-mix(in srgb, var(--color-teal-brand) 40%, white);
+  --color-teal-tint-10: color-mix(in srgb, var(--color-teal-brand) 10%, white);
+  --color-violet-tint-14: color-mix(in srgb, var(--color-violet-brand) 14%, white);
+
+  /* Translucent fills and borders on the dark FAQ. Written as rgb()/srgb mixes on purpose:
+     Tailwind's opacity modifiers (white/10) mix in oklab, which lands ±1 off these colours. */
+  --color-glass-4: rgb(255 255 255 / 0.04);
+  --color-glass-6: rgb(255 255 255 / 0.06);
+  --color-glass-10: rgb(255 255 255 / 0.1);
+  --color-glass-22: rgb(255 255 255 / 0.22);
+  --color-teal-glass-60: color-mix(in srgb, var(--color-teal-brand) 60%, transparent);
+
   --font-display: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Font sizes, line heights and letter spacing that have no Tailwind default */
+  --text-faq-title: clamp(1.5rem, 4vw, 2rem);
+  --text-faq-title-dark: clamp(1.75rem, 5vw, 2.75rem);
+  --text-faq-q: 1.0625rem;
+  --text-faq-a: 0.9375rem;
+  --text-avatar: 1.6rem;
+  --text-chip: 0.85rem;
+  --text-chip-sm: 0.8rem;
+
+  --leading-display: 1.15;
+  --leading-heading: 1.2;
+  --leading-title: 1.3;
+  --leading-question: 1.45;
+  --leading-answer: 1.7;
+  --leading-answer-loose: 1.75;
+
+  --tracking-heading: -0.01em;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.02em;
+
+  /* CSS's own `ease` curve. Tailwind's default transition curve is a different cubic-bezier. */
+  --ease-standard: ease;
 
   /* Soft teal glow used on hover instead of heavy drop shadows */
   --shadow-glow: 0 0 0 1px color-mix(in srgb, var(--color-teal-brand) 35%, transparent),
     0 14px 36px -18px color-mix(in srgb, var(--color-teal-brand) 60%, transparent);
   --shadow-card: 0 1px 2px rgb(11 16 32 / 0.04), 0 8px 24px -16px rgb(11 16 32 / 0.12);
+  /* Open item in the dark FAQ */
+  --shadow-faq-open: 0 0 0 1px color-mix(in srgb, var(--color-teal-brand) 15%, transparent),
+    0 16px 40px rgb(0 0 0 / 0.35);
 
   --animate-blink: blink 0.9s ease-in-out;
+  --animate-doctor-blink: doctor-blink 0.9s ease-in-out;
   --animate-marquee: marquee 50s linear infinite;
+  --animate-testimonials: marquee 45s linear infinite;
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.9s ease-out both;
   --animate-float: float 6s ease-in-out infinite;
+  /* Hero brain illustration */
+  --animate-neuro-pulse: neuro-pulse 3.6s ease-in-out infinite;
+  --animate-neuro-halo: neuro-halo 3.6s ease-in-out infinite;
+  --animate-neuro-eeg: neuro-eeg 6s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -81,6 +140,47 @@
       box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-teal-brand) 45%, transparent);
     }
   }
+
+  /* Selected doctor card: like `blink`, but keeps the card's own shadow between flashes */
+  @keyframes doctor-blink {
+    0%, 50%, 100% {
+      opacity: 1;
+    }
+    25%, 75% {
+      opacity: 0.55;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-teal-brand) 45%, transparent);
+    }
+  }
+
+  @keyframes neuro-pulse {
+    0%, 100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes neuro-halo {
+    0%, 100% {
+      opacity: 0.45;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+  }
+
+  /* Scrolls the EEG line left by exactly one 100-unit cycle */
+  @keyframes neuro-eeg {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100px);
+    }
+  }
 }
 
 /* Dark sections: indigo-to-ink gradient with a faint teal and violet glow */
@@ -90,6 +190,37 @@
     radial-gradient(ellipse 55% 60% at 85% 20%, color-mix(in srgb, var(--color-teal-brand) 16%, transparent), transparent 70%),
     radial-gradient(ellipse 50% 55% at 5% 95%, color-mix(in srgb, var(--color-violet-brand) 22%, transparent), transparent 70%),
     linear-gradient(135deg, var(--color-indigo-deep), var(--color-ink) 70%);
+}
+
+/* Dark FAQ: indigo-to-ink from the top, teal glow at the top centre, violet glow bottom-right */
+@utility bg-faq-dark {
+  background:
+    radial-gradient(ellipse 50% 45% at 50% 0%, color-mix(in srgb, var(--color-teal-brand) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 100% 100%, color-mix(in srgb, var(--color-violet-brand) 18%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-indigo-deep), var(--color-ink));
+}
+
+/* Indigo strip behind the avatar on doctor cards (Doctors page) */
+@utility bg-doctor-cover {
+  background:
+    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--color-teal-brand) 30%, transparent), transparent 70%),
+    linear-gradient(135deg, var(--color-indigo-deep), var(--color-ink));
+}
+
+/* Doctor avatar fill: teal tint to violet tint. A plain (legacy sRGB) gradient on purpose:
+   bg-linear-145/srgb renders 1 colour step off from this in Chrome. */
+@utility bg-doctor-avatar {
+  background: linear-gradient(145deg, var(--color-teal-tint-10), var(--color-violet-tint-14));
+}
+
+/* Teal-to-violet top bar on clickable doctor cards */
+@utility bg-brand-bar {
+  background: linear-gradient(90deg, var(--color-teal-brand), var(--color-violet-brand));
+}
+
+/* Hairline divider that fades out at both ends */
+@utility bg-fade-line {
+  background: linear-gradient(90deg, transparent, var(--color-line) 20%, var(--color-line) 80%, transparent);
 }
 
 /* Faint dot grids, faded towards the edges. Put them on an absolute overlay element. */

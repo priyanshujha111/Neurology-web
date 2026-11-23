@@ -1,212 +1,6 @@
 // Shared by the Home "Meet Our Expert Doctors" section and the Doctors page.
-// Colours and fonts come from the theme tokens in index.css (var(--color-...), var(--font-...)),
+// Colours, fonts, shadows and the blink animation come from the theme tokens in index.css,
 // so the card matches the rest of the site.
-const styles = `
-.doctor-card-root {
-  --doctor-card-ink: var(--color-indigo-deep);
-  --doctor-card-muted: #475569;
-  --doctor-card-accent: var(--color-teal-brand);
-  --doctor-card-accent-text: var(--color-teal-ink);
-  --doctor-card-accent-bg: color-mix(in srgb, var(--color-teal-brand) 10%, white);
-  --doctor-card-line: #e2e8f0;
-
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  min-width: 0;
-  padding: 32px 24px 28px;
-  border: 1px solid var(--doctor-card-line);
-  border-radius: 12px;
-  background: #ffffff;
-  text-align: center;
-  font-family: var(--font-body);
-  color: var(--doctor-card-ink);
-  box-shadow: var(--shadow-card);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  overflow: hidden;
-}
-
-.doctor-card-root:hover,
-.doctor-card-selected {
-  transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--doctor-card-accent) 55%, white);
-  box-shadow: var(--shadow-glow);
-}
-
-/* Optional indigo strip behind the avatar (Doctors page) */
-.doctor-card-cover {
-  padding-top: 0;
-}
-
-.doctor-card-cover::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 84px;
-  background:
-    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--color-teal-brand) 30%, transparent), transparent 70%),
-    linear-gradient(135deg, var(--color-indigo-deep), var(--color-ink));
-}
-
-/* Clickable cards (Home): teal-to-violet top bar on hover / when selected */
-.doctor-card-interactive {
-  cursor: pointer;
-}
-
-.doctor-card-interactive::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-teal-brand), var(--color-violet-brand));
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.doctor-card-interactive:hover::after,
-.doctor-card-selected::after {
-  opacity: 1;
-}
-
-.doctor-card-interactive:focus {
-  outline: none;
-}
-
-.doctor-card-interactive:focus-visible {
-  outline: 2px solid var(--doctor-card-accent);
-  outline-offset: 3px;
-}
-
-.doctor-card-selected {
-  animation: doctor-card-blink 0.9s ease-in-out;
-}
-
-@keyframes doctor-card-blink {
-  0%, 50%, 100% {
-    opacity: 1;
-  }
-  25%, 75% {
-    opacity: 0.55;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-teal-brand) 45%, transparent);
-  }
-}
-
-/* ---------- Avatar ---------- */
-.doctor-card-avatar-wrap {
-  position: relative;
-  z-index: 1;
-  padding: 4px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--doctor-card-accent) 40%, white);
-}
-
-.doctor-card-cover .doctor-card-avatar-wrap {
-  margin-top: 40px;
-}
-
-.doctor-card-avatar {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, var(--doctor-card-accent-bg), color-mix(in srgb, var(--color-violet-brand) 14%, white));
-  color: var(--doctor-card-ink);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  user-select: none;
-}
-
-.doctor-card-avatar-img {
-  display: block;
-  object-fit: cover;
-}
-
-/* ---------- Info ---------- */
-.doctor-card-info {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  width: 100%;
-  margin-top: 16px;
-}
-
-.doctor-card-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--doctor-card-ink);
-  overflow-wrap: anywhere;
-}
-
-.doctor-card-dept {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 10px 0 0;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: var(--doctor-card-accent-bg);
-  color: var(--doctor-card-accent-text);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.doctor-card-dept svg {
-  flex-shrink: 0;
-}
-
-.doctor-card-divider {
-  width: 100%;
-  height: 1px;
-  margin: 20px 0 18px;
-  background: linear-gradient(90deg, transparent, var(--doctor-card-line) 20%, var(--doctor-card-line) 80%, transparent);
-}
-
-.doctor-card-id {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 100%;
-  margin: 0;
-  padding: 6px 12px;
-  border: 1px dashed color-mix(in srgb, var(--doctor-card-accent) 50%, white);
-  border-radius: 6px;
-  background: #ffffff;
-  color: var(--doctor-card-muted);
-  font-size: 0.8rem;
-  font-weight: 400;
-}
-
-.doctor-card-id strong {
-  color: var(--doctor-card-ink);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .doctor-card-root,
-  .doctor-card-interactive::after {
-    transition: none;
-  }
-  .doctor-card-root:hover,
-  .doctor-card-selected {
-    transform: none;
-  }
-  .doctor-card-selected {
-    animation: none;
-  }
-}
-`
 
 // "Dr. Ambuj" -> "A", "Dr. Meet Jha" -> "MJ"
 function getInitials(name = '') {
@@ -221,7 +15,7 @@ function getInitials(name = '') {
 }
 
 // Small neuron: cell body, dendrites and axon
-function NeuronIcon() {
+function NeuronIcon() { 
   return (
     <svg
       viewBox="0 0 24 24"
@@ -234,11 +28,16 @@ function NeuronIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      className="shrink-0"
     >
       <path d="M12 9a2.5 2.5 0 100-5 2.5 2.5 0 000 5z M10 5L6.5 3 M14 5l3.5-2 M9.7 7.6L6 9 M14.3 7.6L18 9 M12 9v7 M12 16l-3.5 5 M12 16l3.5 5" />
     </svg>
   )
 }
+
+// Initials circle and photo share the same size, gradient and type
+const avatarClasses =
+  'size-21 place-items-center rounded-full bg-doctor-avatar font-display text-avatar font-bold tracking-label text-indigo-deep select-none'
 
 // `cover` adds the indigo strip behind the avatar. Passing `onSelect` makes the
 // card clickable (keyboard too); `selected` highlights it and plays the blink.
@@ -246,10 +45,17 @@ function DoctorCard({ doctor, cover = false, selected = false, onSelect }) {
   const interactive = typeof onSelect === 'function'
 
   const className = [
-    'doctor-card-root',
-    cover && 'doctor-card-cover',
-    interactive && 'doctor-card-interactive',
-    selected && 'doctor-card-selected',
+    'relative flex h-full min-w-0 flex-col items-center overflow-hidden rounded-xl border bg-white px-6 pb-7 text-center font-body text-indigo-deep transition-[transform,translate,box-shadow,border-color] duration-250 ease-standard motion-reduce:transition-none',
+    // Lift + teal border + glow on hover, and permanently while selected
+    selected
+      ? 'border-teal-tint-55 shadow-glow motion-safe:-translate-y-1 motion-safe:animate-doctor-blink'
+      : 'border-line shadow-card always-hover:border-teal-tint-55 always-hover:shadow-glow motion-safe:always-hover:-translate-y-1',
+    // Optional indigo strip behind the avatar (Doctors page)
+    cover ? 'pt-0 before:absolute before:inset-x-0 before:top-0 before:h-21 before:bg-doctor-cover' : 'pt-8',
+    // Clickable cards (Home): teal-to-violet top bar on hover / when selected
+    interactive &&
+      'cursor-pointer after:absolute after:inset-x-0 after:top-0 after:h-0.75 after:bg-brand-bar after:transition-opacity after:duration-250 after:ease-standard motion-reduce:after:transition-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-teal-brand',
+    interactive && (selected ? 'after:opacity-100' : 'after:opacity-0 always-hover:after:opacity-100'),
   ]
     .filter(Boolean)
     .join(' ')
@@ -271,15 +77,12 @@ function DoctorCard({ doctor, cover = false, selected = false, onSelect }) {
 
   return (
     <article className={className} {...interactiveProps}>
-      {/* href + precedence: React 19 hoists this once instead of per card */}
-      <style href="doctor-card" precedence="default">
-        {styles}
-      </style>
-
-      <div className="doctor-card-avatar-wrap">
+      <div
+        className={`relative z-1 rounded-full bg-white p-1 ring-1 ring-teal-tint-40 ${cover ? 'mt-10' : ''}`}
+      >
         {doctor.image ? (
           <img
-            className="doctor-card-avatar doctor-card-avatar-img"
+            className={`block object-cover ${avatarClasses}`}
             src={doctor.image}
             alt=""
             width="84"
@@ -287,27 +90,31 @@ function DoctorCard({ doctor, cover = false, selected = false, onSelect }) {
             loading="lazy"
           />
         ) : (
-          <div className="doctor-card-avatar" aria-hidden="true">
+          <div className={`grid ${avatarClasses}`} aria-hidden="true">
             {getInitials(doctor.name)}
           </div>
         )}
       </div>
 
-      <div className="doctor-card-info">
-        <h3 className="doctor-card-name">{doctor.name}</h3>
+      <div className="relative z-1 mt-4 w-full flex-1">
+        <h3 className="font-display text-lg leading-title font-semibold text-indigo-deep wrap-anywhere">
+          {doctor.name}
+        </h3>
         {doctor.department && (
-          <p className="doctor-card-dept">
+          <p className="mt-2.5 inline-flex items-center gap-1.75 rounded-md bg-teal-tint-10 px-3 py-1.5 text-chip font-semibold text-teal-ink">
             <NeuronIcon />
             <span>{doctor.department}</span>
           </p>
         )}
       </div>
 
-      <div className="doctor-card-divider" aria-hidden="true" />
+      <div className="mt-5 mb-4.5 h-px w-full bg-fade-line" aria-hidden="true" />
 
-      <p className="doctor-card-id">
+      <p className="inline-flex max-w-full flex-wrap justify-center gap-1.5 rounded-md border border-dashed border-teal-tint-50 bg-white px-3 py-1.5 text-chip-sm font-normal text-muted">
         <span>Faculty ID:</span>
-        <strong>{doctor.facultyId}</strong>
+        <strong className="font-semibold tracking-label text-indigo-deep wrap-anywhere">
+          {doctor.facultyId}
+        </strong>
       </p>
     </article>
   )

@@ -1,39 +1,11 @@
 import { useEffect, useState } from 'react'
+// Which courses are neurology (and which are hidden) is decided in courseFilter.js, which the
+// sitemap script shares, so the site and sitemap.xml always list the same courses.
+import { API_URL, isNeurology } from './courseFilter.js'
 
-export const API_URL = 'https://24x7.medicalglobalacademy.com/api/course-list'
+export { API_URL }
 // Checked: e.g. .../storage/uploads/course/1791019302_1.jpg returns the course image (200, image/jpeg).
 export const IMAGE_BASE = 'https://24x7.medicalglobalacademy.com/storage/uploads/course/'
-
-// Matched against the course NAME and SLUG only. The API's category is unreliable (e.g.
-// "Fellowship in Pediatric Neurology" is tagged Orthopedic) and many general medicine
-// descriptions mention neurology in passing, so neither is used.
-const NEURO_RE =
-  /neuro|epilep|stroke|headache|migraine|parkinson|dementia|\beeg\b|\bemg\b|\bncv\b|movement[- ]disorder/i
-
-// Force a course in, whatever the keywords say (slugs).
-const INCLUDE_SLUGS = []
-
-// Force a course out (slugs). These match "neuro" but are surgery, radiology or pathology
-// programs rather than clinical neurology.
-// TODO: decide which of these belong on the neurology site and uncomment them to hide them.
-const EXCLUDE_SLUGS = [
-  // 'fellowship-in-neurosurgery',
-  // 'fellowship-in-pediatric-neurosurgery',
-  // 'fellowship-in-neuroendoscopy',
-  // 'fellowship-in-neuroradiology',
-  // 'fellowship-in-neuropathology',
-  // 'certificate-in-neuropathology',
-  // 'fellowship-in-neuro-oncology',
-  // 'fellowship-in-pediatric-neuro-oncology',
-]
-
-function isNeurology(course) {
-  const slug = course.slug || ''
-  if (EXCLUDE_SLUGS.includes(slug)) return false
-  if (INCLUDE_SLUGS.includes(slug)) return true
-  // Hyphens become spaces so slug words hit the \b word boundaries (e.g. "certificate-in-eeg")
-  return NEURO_RE.test(course.name || '') || NEURO_RE.test(slug.replace(/-/g, ' '))
-}
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',

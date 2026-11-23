@@ -146,6 +146,14 @@ const styles = `
   overflow-wrap: anywhere;
 }
 
+/* Optional title line under the name, e.g. "Neurologist, MGA Faculty" (Home) */
+.doctor-card-title {
+  margin: 4px 0 0;
+  color: var(--doctor-card-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
 .doctor-card-dept {
   display: inline-flex;
   align-items: center;
@@ -265,6 +273,7 @@ function DoctorCard({ doctor, cover = false, selected = false, onSelect }) {
 
       <div className="doctor-card-info">
         <h3 className="doctor-card-name">{doctor.name}</h3>
+        {doctor.title && <p className="doctor-card-title">{doctor.title}</p>}
         {doctor.department && (
           <p className="doctor-card-dept">
             <NeuronIcon />

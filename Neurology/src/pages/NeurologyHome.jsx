@@ -387,30 +387,26 @@ const neuroSignals = [
 const eegCycle = 'c4 -14 10 -14 20 0 s8 10 16 0 s8 -20 18 0 s12 8 22 0 s12 -9 24 0'
 const eegPath = `M-100 420 ${Array(7).fill(eegCycle).join(' ')}`
 
-// All CSS motion is opt-in (no-preference), so prefers-reduced-motion users get a still image
-const neuroStyles = `
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes mga-neuro-pulse {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
-  }
-  @keyframes mga-neuro-halo {
-    0%, 100% { opacity: 0.45; transform: scale(0.8); }
-    50% { opacity: 1; transform: scale(1.15); }
-  }
-  @keyframes mga-neuro-eeg {
-    from { transform: translateX(0); }
-    to { transform: translateX(-100px); }
-  }
-  .mga-neuro-node { animation: mga-neuro-pulse 3.6s ease-in-out infinite; }
-  .mga-neuro-halo {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: mga-neuro-halo 3.6s ease-in-out infinite;
-  }
-  .mga-neuro-eeg { animation: mga-neuro-eeg 6s linear infinite; }
-}
-`
+// All CSS motion is opt-in (motion-safe:), so prefers-reduced-motion users get a still image.
+// Staggered start times so neighbouring nodes don't pulse together, one entry per neuroNodes index.
+// Node pulse: (i * 0.37) % 3.6 seconds. Hub halo: (i * 0.45) % 3.6 seconds.
+// The trailing `!` keeps the delay from being reset by the `animation` shorthand of animate-*.
+const nodeDelays = [
+  '[animation-delay:0s]!', '[animation-delay:0.37s]!', '[animation-delay:0.74s]!',
+  '[animation-delay:1.11s]!', '[animation-delay:1.48s]!', '[animation-delay:1.85s]!',
+  '[animation-delay:2.22s]!', '[animation-delay:2.59s]!', '[animation-delay:2.96s]!',
+  '[animation-delay:3.33s]!', '[animation-delay:0.1s]!', '[animation-delay:0.47s]!',
+  '[animation-delay:0.84s]!', '[animation-delay:1.21s]!', '[animation-delay:1.58s]!',
+  '[animation-delay:1.95s]!', '[animation-delay:2.32s]!', '[animation-delay:2.69s]!',
+]
+const haloDelays = [
+  '[animation-delay:0s]!', '[animation-delay:0.45s]!', '[animation-delay:0.9s]!',
+  '[animation-delay:1.35s]!', '[animation-delay:1.8s]!', '[animation-delay:2.25s]!',
+  '[animation-delay:2.7s]!', '[animation-delay:3.15s]!', '[animation-delay:0s]!',
+  '[animation-delay:0.45s]!', '[animation-delay:0.9s]!', '[animation-delay:1.35s]!',
+  '[animation-delay:1.8s]!', '[animation-delay:2.25s]!', '[animation-delay:2.7s]!',
+  '[animation-delay:3.15s]!', '[animation-delay:0s]!', '[animation-delay:0.45s]!',
+]
 
 // SMIL (<animateMotion>) ignores CSS media queries, so the travelling signals are only
 // rendered when the user hasn't asked for reduced motion.
@@ -430,9 +426,6 @@ function usePrefersReducedMotion() {
   )
 }
 
-// Gradient stops take the theme colours through CSS variables
-const stop = (color, opacity = 1) => ({ stopColor: `var(--color-${color})`, stopOpacity: opacity })
-
 function NeuroIllustration() {
   const reducedMotion = usePrefersReducedMotion()
 
@@ -444,7 +437,6 @@ function NeuroIllustration() {
       aria-label="Illustration of a brain with a network of connected neurons"
       className="absolute inset-0 h-full w-full"
     >
-      <style>{neuroStyles}</style>
       <defs>
         <pattern id="mga-neuro-dots" width="22" height="22" patternUnits="userSpaceOnUse">
           <circle cx="1" cy="1" r="1" className="fill-white" fillOpacity="0.07" />
@@ -456,14 +448,15 @@ function NeuroIllustration() {
         <mask id="mga-neuro-dots-mask">
           <rect width="400" height="500" fill="url(#mga-neuro-fade)" />
         </mask>
+        {/* Gradient stops take the theme colours through CSS variables */}
         <radialGradient id="mga-neuro-glow">
-          <stop offset="0%" style={stop('cyan-glow', 0.95)} />
-          <stop offset="45%" style={stop('teal-brand', 0.35)} />
-          <stop offset="100%" style={stop('teal-brand', 0)} />
+          <stop offset="0%" className="[stop-color:var(--color-cyan-glow)] [stop-opacity:0.95]" />
+          <stop offset="45%" className="[stop-color:var(--color-teal-brand)] [stop-opacity:0.35]" />
+          <stop offset="100%" className="[stop-color:var(--color-teal-brand)] [stop-opacity:0]" />
         </radialGradient>
         <radialGradient id="mga-neuro-backlight" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" style={stop('violet-brand', 0.4)} />
-          <stop offset="100%" style={stop('violet-brand', 0)} />
+          <stop offset="0%" className="[stop-color:var(--color-violet-brand)] [stop-opacity:0.4]" />
+          <stop offset="100%" className="[stop-color:var(--color-violet-brand)] [stop-opacity:0]" />
         </radialGradient>
       </defs>
 
@@ -533,8 +526,7 @@ function NeuroIllustration() {
           n.hub ? (
             <circle
               key={`halo-${i}`}
-              className="mga-neuro-halo"
-              style={{ animationDelay: `${(i * 0.45) % 3.6}s` }}
+              className={`motion-safe:transform-fill motion-safe:origin-center motion-safe:animate-neuro-halo ${haloDelays[i]}`}
               cx={n.x}
               cy={n.y}
               r="16"
@@ -545,8 +537,7 @@ function NeuroIllustration() {
         {neuroNodes.map((n, i) => (
           <circle
             key={`node-${i}`}
-            className={`mga-neuro-node ${n.hub ? 'fill-cyan-glow' : i % 3 === 0 ? 'fill-white' : 'fill-violet-soft'}`}
-            style={{ animationDelay: `${(i * 0.37) % 3.6}s` }}
+            className={`motion-safe:animate-neuro-pulse ${nodeDelays[i]} ${n.hub ? 'fill-cyan-glow' : i % 3 === 0 ? 'fill-white' : 'fill-violet-soft'}`}
             cx={n.x}
             cy={n.y}
             r={n.r}
@@ -576,7 +567,7 @@ function NeuroIllustration() {
       {/* EEG brainwave across the lower third, scrolling left by one cycle */}
       <g aria-hidden="true" opacity="0.4">
         <path
-          className="mga-neuro-eeg stroke-teal-brand"
+          className="stroke-teal-brand motion-safe:animate-neuro-eeg"
           d={eegPath}
           fill="none"
           strokeWidth="1.5"
@@ -737,22 +728,8 @@ function TestimonialCard({ t }) {
 function TestimonialsMarquee() {
   return (
     <div className="relative">
-      <style>{`
-        @keyframes mga-testimonials-scroll {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        .mga-testimonials-track { animation: mga-testimonials-scroll 45s linear infinite; }
-        .mga-testimonials-viewport:hover .mga-testimonials-track,
-        .mga-testimonials-viewport:focus-within .mga-testimonials-track { animation-play-state: paused; }
-        @media (prefers-reduced-motion: reduce) {
-          .mga-testimonials-track { animation: none; }
-          .mga-testimonials-viewport { overflow-x: auto; }
-        }
-      `}</style>
-
-      <div className="mga-testimonials-viewport overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-        <div className="mga-testimonials-track flex w-max">
+      <div className="group/marquee overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:overflow-x-auto">
+        <div className="flex w-max animate-testimonials group-always-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused] motion-reduce:animate-none">
           {testimonials.map((t) => (
             <TestimonialCard key={`a-${t.name}`} t={t} />
           ))}

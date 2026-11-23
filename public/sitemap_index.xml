@@ -1,32 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://neurologycoursess.com/</loc></url>
-  <url><loc>https://neurologycoursess.com/about</loc></url>
-  <url><loc>https://neurologycoursess.com/doctor</loc></url>
-  <url><loc>https://neurologycoursess.com/courses</loc></url>
-  <url><loc>https://neurologycoursess.com/contact</loc></url>
-  <url><loc>https://neurologycoursess.com/terms</loc></url>
-  <url><loc>https://neurologycoursess.com/privacy</loc></url>
-  <url><loc>https://neurologycoursess.com/refund-policy</loc></url>
-  <url><loc>https://neurologycoursess.com/sitemap</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neurosurgery</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-pediatric-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neuroradiology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-movement-disorders</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/pg-diploma-in-clinical-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neuroendoscopy</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-interventional-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neuropathology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neurophysiology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neuro-oncology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-pediatric-neurosurgery</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/certificate-in-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/certificate-in-pediatric-neurology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/certificate-in-neuropathology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-pediatric-neuro-oncology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-clinical-neurophysiology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-clinical-neuro-oncology</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-neuro-oncology-imaging</loc></url>
-  <url><loc>https://neurologycoursess.com/courses/fellowship-in-molecular-neuro-oncology</loc></url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://neurologycoursess.com/sitemap.xml</loc>
+    <lastmod>2026-11-23</lastmod>
+  </sitemap>
+</sitemapindex>
