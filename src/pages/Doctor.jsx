@@ -1,10 +1,7 @@
-import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DoctorCard from '../components/DoctorCard.jsx'
 import { neurologyDoctors } from '../data/neurologyDoctors.js'
 import SEO from '../components/SEO.jsx'
-
-const ALL = 'All'
 
 // Update doctor names and specialties here.
 const doctorDetails = [
@@ -44,9 +41,6 @@ const displayDoctors = doctorDetails.map((details, index) => {
 
   return doctor
 })
-
-const focusRing =
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2'
 
 function ShieldIcon() {
   return (
@@ -159,27 +153,6 @@ function HeaderNetwork() {
 }
 
 function Doctor() {
-  const [department, setDepartment] = useState(ALL)
-
-  // Filter departments based on the four displayed doctors.
-  const departments = useMemo(
-    () => [
-      ...new Set(
-        displayDoctors
-          .map((doctor) => doctor.department)
-          .filter(Boolean)
-      ),
-    ],
-    []
-  )
-
-  const shown =
-    department === ALL
-      ? displayDoctors
-      : displayDoctors.filter(
-          (doctor) => doctor.department === department
-        )
-
   return (
     <div className="font-body text-body">
       <SEO
@@ -224,69 +197,16 @@ function Doctor() {
             </p>
           </header>
 
-          {/* Department filter */}
-          {departments.length > 1 && (
-            <div
-              role="group"
-              aria-label="Filter doctors by department"
-              className="mt-10 flex flex-wrap justify-center gap-2 md:mt-12"
-            >
-              {[ALL, ...departments].map((d) => {
-                const active = department === d
-
-                return (
-                  <button
-                    key={d}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setDepartment(d)}
-                    className={`inline-flex h-10 items-center rounded-lg border px-4 text-sm font-semibold transition-colors ${focusRing} ${
-                      active
-                        ? 'border-indigo-deep bg-indigo-deep text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:border-teal-brand hover:text-teal-ink'
-                    }`}
-                  >
-                    {d}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-6 text-center text-sm text-slate-600"
-          >
-            Showing {shown.length} of {displayDoctors.length} doctors
-          </p>
-
           {/* Responsive doctor cards */}
-          {shown.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 gap-[18px] min-[641px]:grid-cols-2 min-[641px]:gap-6 min-[1001px]:grid-cols-4 [&_.border-dashed]:hidden">
-              {shown.map((doctor) => (
-                <DoctorCard
-                  key={doctor.id}
-                  doctor={doctor}
-                  cover
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mx-auto mt-8 max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-card">
-              <p className="font-display text-lg font-semibold text-ink">
-                No doctors in this department yet
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setDepartment(ALL)}
-                className={`mt-5 inline-flex h-11 items-center justify-center rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-colors hover:bg-cyan-glow ${focusRing}`}
-              >
-                Show all doctors
-              </button>
-            </div>
-          )}
+          <div className="mt-10 grid grid-cols-1 gap-[18px] min-[641px]:grid-cols-2 min-[641px]:gap-6 min-[1001px]:grid-cols-4 md:mt-12 [&_.border-dashed]:hidden">
+            {displayDoctors.map((doctor) => (
+              <DoctorCard
+                key={doctor.id}
+                doctor={doctor}
+                cover
+              />
+            ))}
+          </div>
 
           {/* Verify credentials before publishing this claim. */}
           <div className="mt-12 flex justify-center md:mt-14">

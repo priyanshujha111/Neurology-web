@@ -971,6 +971,18 @@ function TrendingCourses() {
                 </div>
               ))}
         </div>
+
+        <div className="mt-8 text-center">
+          <Link
+            to="/courses"
+            className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
+          >
+            Explore Courses
+            <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </Link>
+        </div>
       </div>
     </section>
   )
@@ -1155,32 +1167,6 @@ function NeurologyHome() {
               We offer professional neurology courses and specialist-led neurology education
               designed to help healthcare professionals advance their careers with confidence.
             </p>
-
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-2.5" aria-label="Accreditations">
-              {['CPD', 'ACTD'].map((badge) => (
-                <li
-                  key={badge}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-teal-brand/30 bg-teal-brand/5 px-3.5 py-1 text-sm font-semibold text-ink"
-                >
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-teal-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={checkPath} />
-                  </svg>
-                  {badge} Accredited
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8">
-              <Link
-                to="/courses"
-                className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
-              >
-                Explore Courses
-                <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
-            </div>
           </div>
 
           {/* Cards: same padding, border, radius and shadow everywhere; grid rows stretch and
