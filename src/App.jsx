@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Routes, Route, useLocation, useParams } from "react-router-dom";
+import { isCourseListPath, typeFromSlug } from "./data/siteLinks";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Breadcrumbs, { BreadcrumbProvider } from "./components/Breadcrumbs";
@@ -16,14 +17,32 @@ import NotFound from "./pages/NotFound";
 import Contact from "./pages/Contact";
 
 // New page = start at the top (e.g. after clicking a footer link). Skipped for #hash links
-// such as /courses/:slug#enroll, which scroll to their own section. Query-only changes
-// (/courses?type=...) keep the pathname, so they don't jump.
+// such as /courses/:slug#enroll, which scroll to their own section. Switching the Courses
+// filter (/courses <-> /courses/fellowship etc.) stays on the same list, so it doesn't jump.
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  const prevPath = useRef(pathname);
   useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
+    const sameList = isCourseListPath(prevPath.current) && isCourseListPath(pathname);
+    prevPath.current = pathname;
+    if (!hash && !sameList) window.scrollTo(0, 0);
   }, [pathname, hash]);
   return null;
+}
+
+// Everything under /courses. /courses and the course-type filters (/courses/fellowship,
+// /courses/pg-diploma, /courses/certificate) all render the Courses list from this one route,
+// so switching tabs keeps the same page (and its search box) instead of remounting it.
+// Any other /courses/:slug is a course detail page.
+function CoursesRoutes() {
+  const rest = useParams()["*"] || "";
+  if (!rest || typeFromSlug(rest)) return <Course />;
+  return (
+    <Routes>
+      <Route path=":slug" element={<CourseDetail />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
 }
 
 export default function App() {
@@ -40,8 +59,7 @@ export default function App() {
           <Route path="/" element={<NeurologyHome />} />
           <Route path="/about" element={<About />} />
           <Route path="/doctor" element={<Doctor />} />
-          <Route path="/courses" element={<Course />} />
-          <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route path="/courses/*" element={<CoursesRoutes />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />

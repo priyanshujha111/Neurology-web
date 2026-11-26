@@ -26,8 +26,10 @@ function isNeurology(course) {
   return NEURO_RE.test(course.name || '') || NEURO_RE.test(slug.replace(/-/g, ' '))
 }
 
-// Keep in sync with the routes in src/App.jsx
-const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses', '/terms', '/privacy', '/refund-policy', '/sitemap']
+// Keep in sync with the routes in src/App.jsx. /terms, /privacy, /refund-policy and /sitemap are
+// left out on purpose: those pages are "noindex, follow" (see <SEO noindexFollow />), and noindexed
+// pages don't belong in sitemap.xml.
+const STATIC_ROUTES = ['/', '/about', '/doctor', '/courses']
 
 const escapeXml = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')

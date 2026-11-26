@@ -234,6 +234,7 @@ function Sitemap() {
         title="Sitemap | Medical Global Academy"
         description="All pages and neurology courses on the Medical Global Academy neurology site in one place."
         canonical="/sitemap"
+        noindexFollow
       />
       {/* Header */}
       <section className="relative overflow-hidden bg-neuro-dark text-white">

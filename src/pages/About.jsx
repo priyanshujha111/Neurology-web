@@ -312,34 +312,49 @@ function IconList({ items }) {
 
 function OfferingsBlock() {
   return (
-    <div className="mt-10">
-      <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-teal-brand motion-safe:animate-fade-up [animation-delay:300ms]">
+    <div className="mt-16 md:mt-20">
+      <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.25em] text-violet-soft motion-safe:animate-fade-up [animation-delay:300ms]">
         What we offer
-        <span className="h-px flex-1 bg-linear-to-r from-teal-brand/40 to-transparent" />
+        <span className="h-px flex-1 bg-linear-to-r from-violet-soft/40 via-white/10 to-transparent" />
       </p>
 
-      <ul className="mt-5 space-y-3">
-        {offerings.map((item) => (
-          <li key={item.title} className={`motion-safe:animate-fade-up ${item.delay}`}>
+      {/* 3 columns on desktop, 2 on tablet, 1 on mobile; cards stretch to equal height */}
+      <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {offerings.map((item, i) => (
+          <li
+            key={item.title}
+            className={`motion-safe:animate-fade-up ${item.delay} ${
+              // Odd card out on the 2-column tablet layout spans the full row
+              i === offerings.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
+            }`}
+          >
             <Link
               to="/courses"
-              className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-brand/50 hover:bg-white/[0.07] hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand"
+              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-teal-brand/50 hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand md:p-8"
             >
-              {/* Teal edge appears on hover */}
+              {/* Teal → violet accent line grows across the top on hover */}
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-linear-to-b from-teal-brand to-cyan-glow transition-transform duration-300 group-hover:scale-y-100"
+                className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-teal-brand to-violet-soft transition-transform duration-500 group-hover:scale-x-100"
               />
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-brand/15 text-teal-brand ring-1 ring-teal-brand/40 transition-colors duration-300 group-hover:bg-teal-brand group-hover:text-ink">
-                <Icon path={item.icon} />
+              {/* Soft glow in the corner on hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-teal-brand/0 blur-3xl transition-colors duration-500 group-hover:bg-teal-brand/20"
+              />
+              <span className="flex items-start justify-between">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-brand/15 text-teal-brand ring-1 ring-teal-brand/40 transition-colors duration-300 group-hover:bg-teal-brand group-hover:text-ink">
+                  <Icon path={item.icon} className="h-6 w-6" />
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-white/30 transition-all duration-300 group-hover:translate-x-1 group-hover:text-teal-brand"
+                >
+                  <Icon path="M5 12h14 M13 6l6 6-6 6" className="h-5 w-5" strokeWidth={2} />
+                </span>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-base font-semibold text-white">{item.title}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-300">{item.line}</span>
-              </span>
-              <span className="shrink-0 text-teal-brand/60 transition-all duration-300 group-hover:translate-x-1 group-hover:text-teal-brand">
-                <Icon path="M9 6l6 6-6 6" className="h-4 w-4" strokeWidth={2} />
-              </span>
+              <span className="mt-6 block font-display text-xl font-semibold text-white">{item.title}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-slate-300">{item.line}</span>
             </Link>
           </li>
         ))}
@@ -347,7 +362,7 @@ function OfferingsBlock() {
 
       <Link
         to="/courses"
-        className="group mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto motion-safe:animate-fade-up [animation-delay:575ms]"
+        className="group mt-10 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto motion-safe:animate-fade-up [animation-delay:575ms]"
       >
         Explore Courses
         <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -367,60 +382,73 @@ function About() {
         canonical="/about"
       />
       {/* 1. Hero */}
-      {/* overflow-clip, not overflow-hidden: hidden would make this section the sticky
-          column's scroll container, so the column would never stick to the viewport */}
       <section className="relative overflow-clip bg-neuro-dark text-white">
         {/* Dot grid, faded towards the edges */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
         <EegTrace className="opacity-[0.12]" />
+        {/* Soft violet glow behind the heading */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[48rem] -translate-x-1/2 rounded-full bg-violet-brand/15 blur-3xl"
+        />
 
         {/* Navbar is sticky (in flow) here, so the top padding is just the gap below it */}
-        <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 gap-10 px-4 pt-5 pb-16 sm:px-6 md:pt-8 md:pb-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-10">
-          {/* Left: label, heading, offerings + CTA (sticky on desktop).
-              top = 85px navbar + the same 40px gap it starts with, so it doesn't jump when it sticks */}
-          <div className="lg:sticky lg:top-31 lg:self-start">
+        <div className="relative mx-auto max-w-[1140px] px-4 pt-10 sm:px-6 md:pt-14 lg:pt-16">
+          {/* Intro: eyebrow → heading → subtitle */}
+          <header>
             <div className="flex items-center gap-3 motion-safe:animate-fade-up">
               <span className="h-px w-8 shrink-0 bg-teal-brand sm:w-12" />
-              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-teal-brand">
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-brand">
                 About Us
               </span>
             </div>
             <h1
-              className="mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem] motion-safe:animate-fade-up [animation-delay:100ms]"
+              className="mt-6 font-display text-[2.75rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl motion-safe:animate-fade-up [animation-delay:100ms]"
             >
               About Medical
-              <span className={`block ${gradientDark}`}>Global Academy</span>
+              <span className={`block pb-1 ${gradientDark}`}>Global Academy</span>
             </h1>
 
-            <div className="mt-6 flex items-center gap-4 text-teal-brand motion-safe:animate-fade-up [animation-delay:200ms]">
-              <span className="h-px w-8 shrink-0 bg-teal-brand/50" />
-              <span className="text-[11px] font-semibold tracking-[0.2em] sm:text-xs">
-                TRUSTED · ACCREDITED · CAREER FOCUSED
-              </span>
+            {/* Gradient accent bar + subtitle with teal separators */}
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5 motion-safe:animate-fade-up [animation-delay:200ms]">
+              <span aria-hidden="true" className="h-1 w-16 shrink-0 rounded-full bg-linear-to-r from-teal-brand to-violet-brand" />
+              <p className="text-xs font-semibold tracking-[0.3em] text-slate-200 sm:text-sm">
+                TRUSTED <span className="px-1.5 text-teal-brand">·</span> ACCREDITED{' '}
+                <span className="px-1.5 text-teal-brand">·</span> CAREER FOCUSED
+              </p>
             </div>
+          </header>
 
-            <OfferingsBlock />
-          </div>
+          <OfferingsBlock />
 
-          {/* Right: story */}
+          {/* Story: pull-quote card + body copy */}
           {/* TODO: verify the "200 doctors" and "150 programs" figures in this story (same as the stat cards). */}
-          <div className="space-y-6 text-left text-base leading-relaxed text-slate-300 md:text-lg">
-            <div className="relative rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur motion-safe:animate-fade-up [animation-delay:200ms] md:p-8">
-              {/* Teal quote mark */}
+          <div className="mt-20 grid grid-cols-1 items-start gap-12 md:mt-28 lg:grid-cols-[5fr_6fr] lg:gap-16">
+            <figure className="relative overflow-hidden rounded-3xl border border-white/10 bg-linear-to-br from-violet-brand/25 via-indigo-deep/50 to-teal-brand/10 p-8 pt-20 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] motion-safe:animate-fade-up [animation-delay:200ms] md:p-10 md:pt-24 lg:sticky lg:top-31">
+              {/* Large gradient quotation mark */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-5 left-6 select-none font-display text-7xl leading-none text-teal-brand/50"
+                className={`pointer-events-none absolute top-2 left-6 select-none font-display text-[9rem] leading-none md:left-8 md:text-[11rem] ${gradientDark}`}
               >
                 &ldquo;
               </span>
-              <p className="text-lg text-white md:text-xl">
-                Medical Global Academy is a leading platform for medical education in India, trusted
-                by more than 200 doctors and recognized for its commitment to excellence in
-                healthcare training. Our courses are{' '}
-                <strong className="font-semibold text-cyan-glow">CPD &amp; ACTD accredited</strong>,
-                ensuring high standards and credibility.
-              </p>
-            </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-20 -bottom-20 h-56 w-56 rounded-full bg-teal-brand/15 blur-3xl"
+              />
+              <blockquote className="relative font-display text-xl leading-[1.55] font-medium text-white md:text-2xl md:leading-[1.5]">
+                <p>
+                  Medical Global Academy is a leading platform for medical education in India, trusted
+                  by more than 200 doctors and recognized for its commitment to excellence in
+                  healthcare training. Our courses are{' '}
+                  <strong className="font-semibold text-cyan-glow">CPD &amp; ACTD accredited</strong>,
+                  ensuring high standards and credibility.
+                </p>
+              </blockquote>
+              <span aria-hidden="true" className="relative mt-8 block h-1 w-12 rounded-full bg-linear-to-r from-teal-brand to-violet-soft" />
+            </figure>
+
+            <div className="space-y-8 text-base leading-[1.8] text-slate-300 md:text-lg">
             <p className="motion-safe:animate-fade-up [animation-delay:300ms]">
               We offer a diverse range of programs, including{' '}
               <strong className="font-medium text-white">PG Diplomas</strong>,{' '}
@@ -434,12 +462,12 @@ function About() {
             </p>
             <ul
               aria-label="Specialties"
-              className="flex flex-wrap gap-2 motion-safe:animate-fade-up [animation-delay:350ms]"
+              className="flex flex-wrap gap-2.5 motion-safe:animate-fade-up [animation-delay:350ms]"
             >
               {specialties.map((name) => (
                 <li
                   key={name}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/90 transition-colors duration-300 hover:border-teal-brand/60 hover:text-white sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-full border border-teal-brand/25 bg-teal-brand/[0.08] px-4 py-2 text-sm leading-none font-medium whitespace-nowrap text-slate-100 transition-colors duration-300 hover:border-teal-brand/60 hover:bg-teal-brand/15 hover:text-white"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-teal-brand" aria-hidden="true" />
                   {name}
@@ -452,7 +480,15 @@ function About() {
               attending and non-attending classes. This ensures that you can pursue your education
               at your convenience without compromising on quality.
             </p>
-            <p className="border-l-2 border-teal-brand/60 pl-5 motion-safe:animate-fade-up [animation-delay:500ms]">
+            </div>
+          </div>
+        </div>
+
+        {/* Closing statement: full-width gradient band */}
+        <div className="relative mt-20 border-y border-white/10 bg-linear-to-r from-teal-brand/15 via-violet-brand/20 to-teal-brand/10 md:mt-28">
+          <div className="mx-auto max-w-[1140px] px-4 py-14 text-center sm:px-6 md:py-20">
+            <span aria-hidden="true" className="mx-auto block h-1 w-16 rounded-full bg-linear-to-r from-teal-brand to-violet-soft" />
+            <p className="mx-auto mt-8 max-w-4xl font-display text-xl leading-[1.5] font-medium text-white motion-safe:animate-fade-up [animation-delay:500ms] md:text-2xl lg:text-[1.75rem]">
               At Medical Global Academy, we are committed to empowering healthcare professionals
               with the knowledge and skills needed to excel in their careers and contribute to
               improved patient outcomes. Join us to advance your medical journey with courses
@@ -460,6 +496,8 @@ function About() {
             </p>
           </div>
         </div>
+        {/* Room below the band for the EEG trace */}
+        <div aria-hidden="true" className="h-20 md:h-28" />
       </section>
 
       {/* 2. Stat strip */}

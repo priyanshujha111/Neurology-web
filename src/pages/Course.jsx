@@ -1,12 +1,38 @@
 import { useId, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import CourseCard, { CourseCardSkeleton, Icon, StatePanel } from '../components/CourseCard.jsx'
 import { COUNSELLOR_TEL, buttonOutline, buttonPrimary, icons } from '../components/courseUi.js'
 import FaqSection from '../components/FaqSection.jsx'
 import { typeLabel, useNeurologyCourses } from '../data/neurologyCourseApi.js'
 import { neurologyFaqs } from '../data/neurologyFaqs.js'
-import { DISCLAIMER } from '../data/siteLinks.js'
+import { DISCLAIMER, coursesOfType, legacyTypePath, typeFromSlug } from '../data/siteLinks.js'
 import SEO from '../components/SEO.jsx'
+
+// <head> per filter: /courses and each /courses/<type slug> page has its own title,
+// description and canonical URL
+const SEO_ALL = {
+  title: 'Neurology Courses | Medical Global Academy',
+  description:
+    'Browse online neurology fellowships, PG diplomas and certificate courses from Medical Global Academy. Compare duration, fees and start dates.',
+  canonical: '/courses',
+}
+const SEO_BY_TYPE = {
+  Fellowship: {
+    title: 'Neurology Fellowship Courses | Medical Global Academy',
+    description:
+      'Browse online neurology fellowships from Medical Global Academy. Compare duration, fees and start dates.',
+  },
+  'Pg Diploma': {
+    title: 'Neurology PG Diploma Courses | Medical Global Academy',
+    description:
+      'Browse online neurology PG diplomas from Medical Global Academy. Compare duration, fees and start dates.',
+  },
+  Certificate: {
+    title: 'Neurology Certificate Courses | Medical Global Academy',
+    description:
+      'Browse online neurology certificate courses from Medical Global Academy. Compare duration, fees and start dates.',
+  },
+}
 
 // Filter buttons follow this order; any other type from the API is added after these.
 const TYPE_ORDER = ['Fellowship', 'Pg Diploma', 'Certificate']
@@ -17,9 +43,25 @@ const rank = (type) => {
 
 const ALL = 'All'
 
+// Old ?type=Fellowship links (may be indexed or shared) -> /courses/fellowship. An unknown
+// ?type= value goes to /courses. Rendered before the list so the old URL never shows.
 function Course() {
+  const [searchParams] = useSearchParams()
+  if (searchParams.has('type')) {
+    const next = new URLSearchParams(searchParams)
+    next.delete('type')
+    const rest = next.toString()
+    const path = legacyTypePath(searchParams.get('type')) ?? '/courses'
+    return <Navigate replace to={rest ? `${path}?${rest}` : path} />
+  }
+  return <CourseList />
+}
+
+function CourseList() {
   const { status, courses, retry } = useNeurologyCourses()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  // App.jsx's /courses/* route sends /courses and /courses/<type slug> here ("*" = the slug)
+  const slug = useParams()['*'] || ''
   const [query, setQuery] = useState('')
   const searchId = useId()
 
@@ -28,27 +70,23 @@ function Course() {
     [courses]
   )
 
-  // The type filter lives in the URL (?type=Fellowship), so footer links, the back button and
-  // shared links all work. Matched case-insensitively against the types in the loaded data;
-  // a type that isn't there falls back to All (with a note once the data has loaded).
-  const typeParam = (searchParams.get('type') || '').trim()
-  const matchedType = typeParam
-    ? types.find((t) => t.toLowerCase() === typeParam.toLowerCase())
-    : undefined
+  // The type filter lives in the path (/courses/fellowship), so footer links, the back button
+  // and shared links all work. A type with no courses in the loaded data falls back to All
+  // (with a note once the data has loaded).
+  const slugType = slug ? typeFromSlug(slug) : undefined
+  const matchedType = slugType ? types.find((t) => t.toLowerCase() === slugType.toLowerCase()) : undefined
   const type = matchedType ?? ALL
-  const unknownType = status === 'ready' && typeParam && !matchedType ? typeParam : ''
+  const unknownType = status === 'ready' && slugType && !matchedType ? slugType : ''
 
+  // Each tab is its own URL, so Back/Forward step through the tabs
   const selectType = (t) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (t === ALL) next.delete('type')
-        else next.set('type', t)
-        return next
-      },
-      { replace: true }
-    )
+    if (t === type) return
+    navigate(t === ALL ? '/courses' : coursesOfType(t))
   }
+
+  const seo = slugType
+    ? { ...(SEO_BY_TYPE[slugType] ?? SEO_ALL), canonical: coursesOfType(slugType) }
+    : SEO_ALL
 
   const countByType = useMemo(() => {
     const counts = { [ALL]: courses.length }
@@ -71,11 +109,7 @@ function Course() {
 
   return (
     <div className="font-body text-body">
-      <SEO
-        title="Neurology Courses | Medical Global Academy"
-        description="Browse online neurology fellowships, PG diplomas and certificate courses from Medical Global Academy. Compare duration, fees and start dates."
-        canonical="/courses"
-      />
+      <SEO title={seo.title} description={seo.description} canonical={seo.canonical} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-neuro-dark text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />

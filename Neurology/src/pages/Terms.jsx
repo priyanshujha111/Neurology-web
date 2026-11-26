@@ -127,6 +127,7 @@ function Terms() {
         title="Terms & Conditions | Medical Global Academy"
         description="The terms and conditions that apply when you use Medical Global Academy websites, courses and services."
         canonical="/terms"
+        noindexFollow
       />
       <LegalLayout
         title="Terms & Conditions"

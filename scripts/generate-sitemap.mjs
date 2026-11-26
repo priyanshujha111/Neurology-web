@@ -29,6 +29,10 @@ const STATIC_PAGES = [
   { path: '/about', changefreq: 'monthly', priority: '0.8' },
   { path: '/doctor', changefreq: 'monthly', priority: '0.8' },
   { path: '/courses', changefreq: 'weekly', priority: '0.8' },
+  // Course-type filter pages (COURSE_TYPES in src/data/siteLinks.js)
+  { path: '/courses/fellowship', changefreq: 'weekly', priority: '0.7' },
+  { path: '/courses/pg-diploma', changefreq: 'weekly', priority: '0.7' },
+  { path: '/courses/certificate', changefreq: 'weekly', priority: '0.7' },
   { path: '/contact', changefreq: 'monthly', priority: '0.8' },
   { path: '/sitemap', changefreq: 'monthly', priority: '0.3' },
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },

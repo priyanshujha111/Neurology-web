@@ -10,8 +10,42 @@ export const MAIN_SITE_URL = 'https://medicalglobalacademy.com/'
 export const DISCLAIMER =
   'Professional skill-development programs; not a government postgraduate degree or NEET-PG seat.'
 
-// `type` must match the Courses page filter values (the API's own types)
-export const coursesOfType = (type) => `/courses?type=${encodeURIComponent(type)}`
+// Course-type filter pages: /courses/<slug>. `type` is the API's own value (what the Courses
+// page filters on); `slug` is the clean URL segment. These slugs are reserved: no course
+// detail page may use them (they share the /courses/:slug pattern with course pages).
+export const COURSE_TYPES = [
+  { type: 'Fellowship', slug: 'fellowship' },
+  { type: 'Pg Diploma', slug: 'pg-diploma' },
+  { type: 'Certificate', slug: 'certificate' },
+]
+
+// Any type -> its URL slug ("Pg Diploma" -> "pg-diploma"); also covers types not listed above
+export const typeSlug = (type) =>
+  String(type)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+// "/courses/fellowship" etc. for a type, matched case-insensitively ("PG Diploma" == "Pg Diploma")
+export const coursesOfType = (type) => `/courses/${typeSlug(type)}`
+
+// Route segment -> the API type, or undefined when it isn't a course-type slug (i.e. a course page)
+export const typeFromSlug = (slug) => COURSE_TYPES.find((t) => t.slug === slug)?.type
+
+// Old links were /courses?type=Fellowship; returns the new path for a ?type= value, or null
+export const legacyTypePath = (value) => {
+  const match = COURSE_TYPES.find((t) => t.slug === typeSlug(value || ''))
+  return match ? `/courses/${match.slug}` : null
+}
+
+// True for /courses and /courses/<type slug> (the same list page, only the filter differs)
+export const isCourseListPath = (pathname) => {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/courses') return true
+  const m = /^\/courses\/([^/]+)$/.exec(path)
+  return Boolean(m && typeFromSlug(m[1]))
+}
 
 export const mainPages = [
   { to: '/', label: 'Home' },

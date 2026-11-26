@@ -12,6 +12,9 @@ export const DEFAULT_DESCRIPTION =
 
 export const ROBOTS_INDEX = 'index, follow'
 export const ROBOTS_NOINDEX = 'noindex, nofollow'
+// Public pages that should stay out of search results but whose links should still be followed
+// (Terms, Privacy, Refund Policy, HTML Sitemap).
+export const ROBOTS_NOINDEX_FOLLOW = 'noindex, follow'
 
 // Any route starting with one of these gets "noindex, nofollow", even if the page forgets
 // to pass `noindex`. None of these routes exist yet (login/sign-up are modals today).

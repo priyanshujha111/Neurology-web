@@ -198,6 +198,7 @@ function Privacy() {
         title="Privacy Policy | Medical Global Academy"
         description="How Medical Global Academy collects, uses, stores and protects your personal information."
         canonical="/privacy"
+        noindexFollow
       />
       <LegalLayout
         title="Privacy Policy"

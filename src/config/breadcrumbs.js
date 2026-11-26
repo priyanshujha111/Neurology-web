@@ -1,5 +1,8 @@
 // Breadcrumb labels for every route in src/App.jsx. Keep the two in sync.
 
+import { typeFromSlug } from '../data/siteLinks.js'
+import { typeLabel } from '../data/neurologyCourseApi.js'
+
 // Base for the absolute URLs in the BreadcrumbList JSON-LD. The neurology site's own domain
 // isn't decided yet (see scripts/generate-sitemap.mjs), so set VITE_SITE_URL once it is.
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://medicalglobalacademy.com').replace(/\/+$/, '')
@@ -46,8 +49,18 @@ export function buildTrail(pathname) {
 
   if (ROUTE_LABELS[path]) return { trail: [{ path, label: ROUTE_LABELS[path] }], notFound: false }
 
-  // /courses/:slug
+  // /courses/:slug: a course-type filter page (/courses/fellowship) or a course page
   const course = /^\/courses\/([^/]+)$/.exec(path)
+  const courseType = course && typeFromSlug(course[1])
+  if (courseType) {
+    return {
+      trail: [
+        { path: '/courses', label: ROUTE_LABELS['/courses'] },
+        { path, label: typeLabel(courseType) },
+      ],
+      notFound: false,
+    }
+  }
   if (course) {
     return {
       trail: [

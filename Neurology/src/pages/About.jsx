@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ValuesSection from '../components/ValuesSection.jsx'
 import SEO from '../components/SEO.jsx'
+import { SITE_URL, canonicalUrl } from '../config/site.js'
 
 // Gradient text for highlighted words: teal-ink to violet on light backgrounds, teal to cyan on dark
 const gradientLight = 'bg-linear-to-r from-teal-ink to-violet-brand bg-clip-text text-transparent'
@@ -287,6 +288,40 @@ function OfferingsBlock() {
   )
 }
 
+// Structured data for this page only, rendered into <head> by <SEO jsonLd />
+const ABOUT_JSON_LD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'Medical Global Academy',
+    alternateName: 'MGA',
+    url: SITE_URL,
+    description:
+      'Medical Global Academy offers CPD & ACTD accredited online neurology fellowship, PG diploma, and certificate programs for doctors, covering stroke medicine, epilepsy & EEG, neuromuscular (EMG/NCV), and movement disorders.',
+    foundingDate: '2020',
+    email: 'support@medicalglobalacademy.com',
+    telephone: '+91-93100-27474',
+    sameAs: [
+      'https://www.facebook.com/medicalglobalacademy1',
+      'https://www.instagram.com/medicalglobalacademy/',
+      'https://www.linkedin.com/company/medical-global-academy/',
+      'https://www.youtube.com/@MedicalGlobalAcademy',
+      'https://x.com/MGA_Courses',
+      'https://directory.cpdstandards.com/providers/medical-global-academy/',
+      'https://www.actd.us/medicalglobalacademy/',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: canonicalUrl('/') },
+      // Must match the About route in src/App.jsx
+      { '@type': 'ListItem', position: 2, name: 'About', item: canonicalUrl('/about') },
+    ],
+  },
+]
+
 function About() {
   return (
     <div className="font-body text-body">
@@ -294,6 +329,7 @@ function About() {
         title="About Us | Medical Global Academy"
         description="Learn about Medical Global Academy: who we are, how our online neurology fellowships and certificate courses are taught, and what we offer doctors."
         canonical="/about"
+        jsonLd={ABOUT_JSON_LD}
       />
       {/* 1. Hero */}
       {/* overflow-clip, not overflow-hidden: hidden would make this section the sticky

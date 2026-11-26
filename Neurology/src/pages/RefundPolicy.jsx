@@ -92,6 +92,7 @@ function RefundPolicy() {
         title="Refund Policy | Medical Global Academy"
         description="Medical Global Academy refund policy: eligibility, timelines and how to request a refund for a course."
         canonical="/refund-policy"
+        noindexFollow
       />
       <LegalLayout
         title="Refund Policy"
