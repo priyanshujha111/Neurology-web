@@ -103,7 +103,7 @@ const specializations = [
     icon: 'M15 21v-3.5a6.5 6.5 0 10-9.6-5.7L3.5 15.5h2.3V19H9 M13.5 7l-2.5 3.5h3l-2.5 3.5',
   },
   {
-    title: 'Epilepsy & EEG',
+    title: 'Epilepsy and EEG',
     line: 'Seizure types, management and EEG interpretation.',
     // Spike-and-wave trace
     icon: 'M2 13c1.5 0 1.5-3 3-3s1.5 3 3 3 M8 13l1.5-8 1.5 13 1.5-7 M12.5 11c1.2 0 1.2 2 2.5 2s1.5-3 3-3 1.5 3 4 3',
