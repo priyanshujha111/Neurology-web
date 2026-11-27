@@ -147,14 +147,14 @@ function StatsCounter() {
 
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
         <div className="text-center">
-          <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-teal-brand">
+          <span className="inline-flex items-center gap-3 text-base font-semibold uppercase tracking-[0.22em] text-teal-brand">
             <span aria-hidden="true" className="h-px w-8 bg-teal-brand" />
             By the numbers
             <span aria-hidden="true" className="h-px w-8 bg-teal-brand" />
           </span>
           <h2
             id="course-stats-heading"
-            className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl"
+            className="mt-5 font-display text-4xl font-bold leading-tight tracking-tight md:text-5xl"
           >
             Programs across{' '}
             <span className="bg-linear-to-r from-teal-brand to-cyan-glow bg-clip-text text-transparent">

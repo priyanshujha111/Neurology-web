@@ -3,6 +3,7 @@ import StatsCounter from '../components/StatsCounter.jsx'
 import ValuesSection from '../components/ValuesSection.jsx'
 import { PHONE_HREF } from '../data/siteLinks.js'
 import SEO from '../components/SEO.jsx'
+import { aboutOrganizationSchema } from '../data/aboutSchema.js'
 
 // Gradient text for highlighted words: teal-ink to violet on light backgrounds, teal to cyan on dark
 const gradientLight = 'bg-linear-to-r from-teal-ink to-violet-brand bg-clip-text text-transparent'
@@ -37,17 +38,6 @@ const stats = [
     value: '2020',
     label: 'Founded',
   },
-]
-
-// Company-wide specialties (Medical Global Academy teaches all of these); Neurology is listed first on this site.
-const specialties = [
-  'Neurology',
-  'Cardiology',
-  'Medicine',
-  'Oncology',
-  'Nephrology',
-  'Orthopedics',
-  'Obstetrics & Gynecology',
 ]
 
 // Hero "What we offer" tiles. Each line restates the hero copy; no new claims.
@@ -228,11 +218,13 @@ function Icon({ path, className = 'h-5 w-5', strokeWidth = 1.8 }) {
 }
 
 // Thin teal line + small caps label, used above section headings
-function Eyebrow({ children, light = false, center = false }) {
+// size="lg" opts in to the larger label (text-base); default stays text-xs
+function Eyebrow({ children, light = false, center = false, size = 'base' }) {
   const tone = light ? 'text-teal-brand' : 'text-teal-ink'
   const line = light ? 'bg-teal-brand' : 'bg-teal-ink'
+  const textSize = size === 'lg' ? 'text-base' : 'text-xs'
   return (
-    <span className={`inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] ${tone}`}>
+    <span className={`inline-flex items-center gap-3 ${textSize} font-semibold uppercase tracking-[0.22em] ${tone}`}>
       <span aria-hidden="true" className={`h-px w-8 ${line}`} />
       {children}
       {center && <span aria-hidden="true" className={`h-px w-8 ${line}`} />}
@@ -313,7 +305,7 @@ function IconList({ items }) {
 function OfferingsBlock() {
   return (
     <div className="mt-16 md:mt-20">
-      <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.25em] text-violet-soft motion-safe:animate-fade-up [animation-delay:300ms]">
+      <p className="flex items-center gap-4 text-base font-semibold uppercase tracking-[0.25em] text-violet-soft motion-safe:animate-fade-up [animation-delay:300ms]">
         What we offer
         <span className="h-px flex-1 bg-linear-to-r from-violet-soft/40 via-white/10 to-transparent" />
       </p>
@@ -380,6 +372,7 @@ function About() {
         title="About Us | Medical Global Academy"
         description="Learn about Medical Global Academy: who we are, how our online neurology fellowships and certificate courses are taught, and what we offer doctors."
         canonical="/about"
+        jsonLd={[aboutOrganizationSchema]}
       />
       {/* 1. Hero */}
       <section className="relative overflow-clip bg-neuro-dark text-white">
@@ -398,12 +391,12 @@ function About() {
           <header>
             <div className="flex items-center gap-3 motion-safe:animate-fade-up">
               <span className="h-px w-8 shrink-0 bg-teal-brand sm:w-12" />
-              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-teal-brand">
+              <span className="text-base font-semibold uppercase tracking-[0.25em] text-teal-brand">
                 About Us
               </span>
             </div>
             <h1
-              className="mt-6 font-display text-[2.75rem] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl motion-safe:animate-fade-up [animation-delay:100ms]"
+              className="mt-6 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl motion-safe:animate-fade-up [animation-delay:100ms]"
             >
               About Medical
               <span className={`block pb-1 ${gradientDark}`}>Global Academy</span>
@@ -460,20 +453,6 @@ function About() {
               more. Whether you are seeking to enhance your expertise in a specific field or broaden
               your medical knowledge, Medical Global Academy has a course tailored to your goals.
             </p>
-            <ul
-              aria-label="Specialties"
-              className="flex flex-wrap gap-2.5 motion-safe:animate-fade-up [animation-delay:350ms]"
-            >
-              {specialties.map((name) => (
-                <li
-                  key={name}
-                  className="inline-flex items-center gap-2 rounded-full border border-teal-brand/25 bg-teal-brand/[0.08] px-4 py-2 text-sm leading-none font-medium whitespace-nowrap text-slate-100 transition-colors duration-300 hover:border-teal-brand/60 hover:bg-teal-brand/15 hover:text-white"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal-brand" aria-hidden="true" />
-                  {name}
-                </li>
-              ))}
-            </ul>
             <p className="motion-safe:animate-fade-up [animation-delay:400ms]">
               Understanding the demanding schedules of medical professionals, we provide{' '}
               <strong className="font-medium text-white">flexible learning</strong> options with both
@@ -528,8 +507,8 @@ function About() {
       <section className="relative overflow-hidden bg-white py-20 md:py-24">
         <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
           <div className="lg:order-2">
-            <Eyebrow>Who We Are</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+            <Eyebrow size="lg">Who We Are</Eyebrow>
+            <h2 className="mt-4 font-display text-4xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl">
               Advancing Neurology Education for{' '}
               <span className={gradientLight}>Modern Healthcare</span>
             </h2>
@@ -596,7 +575,7 @@ function About() {
       <section className="bg-white py-16 md:py-20">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
           <div className="mb-8 text-center">
-            <Eyebrow center>Our Teaching Approach</Eyebrow>
+            <Eyebrow center size="lg">Our Teaching Approach</Eyebrow>
           </div>
           <IconList items={approach} />
         </div>
@@ -606,8 +585,8 @@ function About() {
       <section className="relative overflow-hidden bg-page py-16 md:py-20">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
         <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <Eyebrow center>Our Faculty</Eyebrow>
-          <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+          <Eyebrow center size="lg">Our Faculty</Eyebrow>
+          <h2 className="mt-4 font-display text-4xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl">
             Taught by <span className={gradientLight}>Experienced Specialists</span>
           </h2>
           <AccentRule center />
@@ -622,22 +601,61 @@ function About() {
       {/* Live course counts from the MGA course API */}
       <StatsCounter />
 
-      {/* 4. Specializations */}
+      {/* 4. Specializations: heading row on top, card grid below */}
       <section className="relative overflow-hidden bg-page py-20 md:py-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-light" />
-        <div className="relative mx-auto grid max-w-[1140px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div className="lg:sticky lg:top-31 lg:self-start">
-            <Eyebrow>Programs</Eyebrow>
+        <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
+          {/* Centred heading block */}
+          <div className="text-center">
+            <Eyebrow center size="lg">Programs</Eyebrow>
             <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
               High-Demand <span className={gradientLight}>Neurology Specializations</span>
             </h2>
-            <AccentRule />
+            <AccentRule center />
           </div>
-          <div>
-            <IconList items={specializations} />
+
+          {/* 1 column on mobile, 2 on tablet, all 5 in one row on desktop.
+              Tablet uses a 4-track grid with cards spanning 2, so the lone 5th card sits centred.
+              auto-rows-fr makes every row (and so every card) as tall as the tallest card.
+              Desktop cards are narrow, so padding, icon and text step down one size there. */}
+          <ul className="mt-12 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-5 lg:gap-4">
+            {specializations.map((item, i) => (
+              <li
+                key={item.title}
+                className={`group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-card transition-all duration-300 ease-out hover:-translate-y-1 hover:border-teal-brand/50 hover:shadow-[0_2px_4px_rgb(11_16_32/0.05),0_20px_40px_-20px_rgb(11_16_32/0.22)] sm:col-span-2 lg:col-span-1 lg:p-5 ${
+                  i === 4 ? 'sm:col-start-2 lg:col-start-auto' : ''
+                }`}
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-brand/10 text-teal-ink ring-1 ring-teal-brand/20 transition-colors duration-300 group-hover:bg-teal-brand group-hover:text-ink lg:h-10 lg:w-10">
+                  <Icon path={item.icon} className="h-5 w-5 lg:h-4.5 lg:w-4.5" />
+                </span>
+                <h3 className="mt-5 font-display text-lg font-semibold text-ink lg:mt-4 lg:text-base lg:leading-snug">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 lg:text-[0.8125rem]">{item.line}</p>
+                {/* No per-specialty route exists yet, so every card points to the full course list.
+                    The ::after overlay stretches the link over the whole card, so the card itself is clickable. */}
+                <Link
+                  to="/courses"
+                  className="mt-auto inline-flex items-center gap-2 self-start rounded-md pt-5 text-sm font-semibold lg:pt-4 lg:text-[0.8125rem] text-teal-ink transition-colors duration-300 after:absolute after:inset-0 hover:text-violet-brand group-hover:text-violet-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2"
+                >
+                  Learn more<span className="sr-only"> about {item.title}</span>
+                  <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 10h12 M11 5l5 5-5 5" />
+                  </svg>
+                </Link>
+                {/* Bottom accent line grows on hover (as in Our Values) */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-linear-to-r from-teal-brand to-violet-brand transition-transform duration-500 group-hover:scale-x-100"
+                />
+              </li>
+            ))}
+          </ul>
+
+          {/* "View all programs" centred below the card grid */}
+          <div className="mt-10 text-center">
             <Link
               to="/courses"
-              className="group mt-6 inline-flex items-center gap-2 rounded-md text-sm font-semibold text-teal-ink transition-colors duration-300 hover:text-violet-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2"
+              className="group inline-flex items-center gap-2 rounded-md text-sm font-semibold text-teal-ink transition-colors duration-300 hover:text-violet-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2"
             >
               View all programs
               <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -653,8 +671,8 @@ function About() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
         <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
           <div className="text-center">
-            <Eyebrow light center>Eligibility</Eyebrow>
-            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight md:text-5xl">
+            <Eyebrow light center size="lg">Eligibility</Eyebrow>
+            <h2 className="mt-5 font-display text-4xl font-bold tracking-tight md:text-6xl">
               Who Can <span className={gradientDark}>Enroll</span>
             </h2>
           </div>
@@ -701,8 +719,8 @@ function About() {
       <section className="border-b border-slate-200 bg-white py-20 md:py-24">
         <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
           <div className="text-center">
-            <Eyebrow center>How It Works</Eyebrow>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink md:text-4xl">
+            <Eyebrow center size="lg">How It Works</Eyebrow>
+            <h2 className="mt-4 font-display text-4xl font-bold leading-[1.15] tracking-tight text-ink md:text-5xl">
               Four Steps to <span className={gradientLight}>Your Certification</span>
             </h2>
             <AccentRule center />
@@ -779,8 +797,8 @@ function About() {
         <EegTrace className="opacity-[0.15]" />
 
         <div className="relative mx-auto max-w-[1140px] px-4 text-center sm:px-6">
-          <Eyebrow light center>Mission &amp; Vision</Eyebrow>
-          <h2 className="mt-6 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-6xl">
+          <Eyebrow light center size="lg">Mission &amp; Vision</Eyebrow>
+          <h2 className="mt-6 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:text-7xl">
             Empowering <span className={gradientDark}>Neurology Excellence</span>
           </h2>
           <AccentRule center />

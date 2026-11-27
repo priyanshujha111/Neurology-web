@@ -32,12 +32,12 @@ function ValuesSection() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid-dark" />
       <div className="relative mx-auto max-w-[1140px] px-4 sm:px-6">
         <div className="text-center">
-          <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-teal-brand">
+          <span className="inline-flex items-center gap-3 text-base font-semibold uppercase tracking-[0.22em] text-teal-brand">
             <span aria-hidden="true" className="h-px w-8 bg-teal-brand" />
             Our Values
             <span aria-hidden="true" className="h-px w-8 bg-teal-brand" />
           </span>
-          <h2 className="mt-5 font-display text-3xl font-bold tracking-tight md:text-5xl">
+          <h2 className="mt-5 font-display text-4xl font-bold tracking-tight md:text-6xl">
             What We{' '}
             <span className="bg-linear-to-r from-teal-brand to-cyan-glow bg-clip-text text-transparent">
               Stand For
