@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import LoginModal from './LoginModal'
-import SignUpModal from './SignUpModal'
+import EnquiryModal from './EnquiryModal.jsx'
 
 const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
 
@@ -41,19 +40,9 @@ function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(() => window.scrollY > SCROLL_THRESHOLD)
   const [logoFailed, setLogoFailed] = useState(false)
-  const [loginOpen, setLoginOpen] = useState(false)
+  const [enquiryOpen, setEnquiryOpen] = useState(false)
   const close = () => setOpen(false)
-  const closeLogin = useCallback(() => setLoginOpen(false), [])
-  const [signUpOpen, setSignUpOpen] = useState(false)
-  const closeSignUp = useCallback(() => setSignUpOpen(false), [])
-  const switchToSignUp = () => {
-    setLoginOpen(false)
-    setSignUpOpen(true)
-  }
-  const switchToLogin = () => {
-    setSignUpOpen(false)
-    setLoginOpen(true)
-  }
+  const closeEnquiry = useCallback(() => setEnquiryOpen(false), [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD)
@@ -103,34 +92,18 @@ function Navbar() {
   )
 
   const buttons = (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          close()
-          setLoginOpen(true)
-        }}
-        className={`${buttonBase} border ${
-          solid
-            ? 'border-slate-300 bg-white text-ink hover:border-teal-brand hover:text-teal-ink focus-visible:ring-offset-white'
-            : 'border-white/35 bg-transparent text-white hover:border-teal-brand hover:bg-white/10 focus-visible:ring-offset-ink'
-        }`}
-      >
-        Login
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          close()
-          setSignUpOpen(true)
-        }}
-        className={`${buttonBase} border border-teal-brand bg-teal-brand text-ink hover:border-cyan-glow hover:bg-cyan-glow hover:shadow-glow ${
-          solid ? 'focus-visible:ring-offset-white' : 'focus-visible:ring-offset-ink'
-        }`}
-      >
-        Sign Up
-      </button>
-    </>
+    <button
+      type="button"
+      onClick={() => {
+        close()
+        setEnquiryOpen(true)
+      }}
+      className={`${buttonBase} border border-teal-brand bg-teal-brand text-ink hover:border-cyan-glow hover:bg-cyan-glow hover:shadow-glow ${
+        solid ? 'focus-visible:ring-offset-white' : 'focus-visible:ring-offset-ink'
+      }`}
+    >
+      Enquire Now
+    </button>
   )
 
   return (
@@ -217,8 +190,7 @@ function Navbar() {
         </div>
       )}
     </header>
-    <LoginModal open={loginOpen} onClose={closeLogin} onSwitchToSignUp={switchToSignUp} />
-    <SignUpModal open={signUpOpen} onClose={closeSignUp} onSwitchToLogin={switchToLogin} />
+    <EnquiryModal open={enquiryOpen} onClose={closeEnquiry} />
     </>
   )
 }

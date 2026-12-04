@@ -1,38 +1,12 @@
-import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EMAIL, PHONE_DISPLAY, PHONE_HREF, socials } from '../data/siteLinks.js'
 import SEO from '../components/SEO.jsx'
+import EnquiryForm from '../components/EnquiryForm.jsx'
 
 // Contact page. Phone, email and social links come from data/siteLinks.js (the same source as
 // the Footer and Sitemap), so they are never hard-coded here.
 
 const gradientDark = 'bg-linear-to-r from-teal-brand to-cyan-glow bg-clip-text text-transparent'
-
-// Same field styles and validation rules as the Sign Up form (components/SignUpModal.jsx)
-const inputClass =
-  'w-full rounded-lg border bg-white px-4 py-3 text-sm text-ink placeholder:text-slate-400 outline-none focus:ring-2 transition'
-const inputOk = 'border-slate-300 focus:border-teal-brand focus:ring-teal-brand/25'
-const inputError = 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-// Optional leading +, then 10–15 digits once spaces, dashes, dots and brackets are removed.
-const PHONE_RE = /^\+?\d{10,15}$/
-const MIN_MESSAGE = 10
-
-const EMPTY = { name: '', email: '', phone: '', message: '' }
-
-function validate({ name, email, phone, message }) {
-  const errors = {}
-  if (name.trim().length < 2) errors.name = 'Please enter your full name.'
-  if (!email.trim()) errors.email = 'Please enter your email address.'
-  else if (!EMAIL_RE.test(email.trim())) errors.email = 'Please enter a valid email address.'
-  if (!phone.trim()) errors.phone = 'Please enter your phone number.'
-  else if (!PHONE_RE.test(phone.replace(/[\s\-.()]/g, '')))
-    errors.phone = 'Please enter a valid phone number (10–15 digits).'
-  if (message.trim().length < MIN_MESSAGE)
-    errors.message = `Please enter a message (at least ${MIN_MESSAGE} characters).`
-  return errors
-}
 
 const icons = {
   phone:
@@ -93,97 +67,17 @@ function ContactRow({ icon, label, href, children }) {
   )
 }
 
+// Right-hand card: the shared lead form (same component as the Navbar's Enquire Now modal)
 function ContactForm() {
-  const baseId = useId()
-  const formRef = useRef(null)
-  const [values, setValues] = useState(EMPTY)
-  const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('')
-
-  const update = (field) => (e) => {
-    setValues((v) => ({ ...v, [field]: e.target.value }))
-    setErrors((errs) => (errs[field] ? { ...errs, [field]: undefined } : errs))
-    setStatus('')
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const found = validate(values)
-    setErrors(found)
-    if (Object.keys(found).length > 0) {
-      formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
-      return
-    }
-    // TODO: connect to the real enquiry backend (same one the Sign Up form will use).
-    // No endpoint is called yet. Send { name, email, phone, message } over HTTPS, show the
-    // server's error on failure, and clear the form on success.
-    setStatus('The online form is not connected yet. Please call or email us using the details on this page.')
-  }
-
-  const field = (name, label, props, Tag = 'input') => {
-    const id = `${baseId}-${name}`
-    const errorId = `${id}-error`
-    const error = errors[name]
-    return (
-      <div>
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
-          {label}
-        </label>
-        <Tag
-          id={id}
-          name={name}
-          value={values[name]}
-          onChange={update(name)}
-          aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? errorId : undefined}
-          className={`${inputClass} ${error ? inputError : inputOk}`}
-          {...props}
-        />
-        {error && (
-          <p id={errorId} className="mt-1.5 text-xs text-rose-600">
-            {error}
-          </p>
-        )}
-      </div>
-    )
-  }
-
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
-      <h2 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">Send us a message</h2>
+      <h2 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">Enquire Now</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">
         Ask about a program, eligibility or enrolment and our team will get back to you.
       </p>
-
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          {field('name', 'Full name', { type: 'text', placeholder: 'Dr. Your Name', autoComplete: 'name' })}
-        </div>
-        {field('email', 'Email address', { type: 'email', placeholder: 'you@example.com', autoComplete: 'email' })}
-        {field('phone', 'Phone number', {
-          type: 'tel',
-          placeholder: '+91 98765 43210',
-          autoComplete: 'tel',
-          inputMode: 'tel',
-        })}
-        <div className="sm:col-span-2">
-          {field('message', 'Message', { rows: 5, placeholder: 'How can we help?' }, 'textarea')}
-        </div>
-        <div className="sm:col-span-2">
-          <button
-            type="submit"
-            className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2 sm:w-auto"
-          >
-            Send Message
-            <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 10h12 M11 5l5 5-5 5" />
-            </svg>
-          </button>
-          <p role="status" className="mt-3 min-h-5 text-sm text-slate-600">
-            {status}
-          </p>
-        </div>
-      </form>
+      <div className="mt-6">
+        <EnquiryForm />
+      </div>
     </div>
   )
 }
