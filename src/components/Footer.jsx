@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { DISCLAIMER, EMAIL, PHONE_DISPLAY, PHONE_HREF, coursesOfType, legalLinks, mainPages, socials } from '../data/siteLinks.js'
 
-// Same logo the Navbar uses; falls back to the "MGA" box if it fails to load
-const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
+// Same logo the Navbar uses (public/logo.png, served from this site); falls back to the
+// "MGA" box if it fails to load
+const LOGO_URL = '/logo.png'
 
 // Read once at load (not during render) for the copyright line
 const YEAR = new Date().getFullYear()
@@ -124,7 +125,13 @@ function Footer() {
                 className="h-10 w-auto object-contain"
               />
             )}
-            <span className="font-display text-[19px] leading-tight font-bold">Medical Global Academy</span>
+            <span>
+              <span className="block font-display text-[19px] leading-tight font-bold">Medical Global Academy</span>
+              {/* Neurology cue under the name, as in the Navbar; teal reads clearly on the dark footer */}
+              <span className="mt-0.5 block text-[10px] font-semibold uppercase leading-tight tracking-[0.25em] text-teal-brand">
+                Neurology
+              </span>
+            </span>
           </Link>
           <p className="mt-5 max-w-[320px] text-sm leading-relaxed text-slate-400">
             Neurology certificate and fellowship programs that let practising doctors specialise

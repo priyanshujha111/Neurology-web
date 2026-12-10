@@ -26,7 +26,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Movement Disorders?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. Our counsellors will check your eligibility and can also explain the online and hybrid options.',
+      'Click "Contact Us" on this page or call +91 9310027474. Our counsellors will check your eligibility and can also explain the online and hybrid options.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Movement Disorders?',

@@ -27,7 +27,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Neurology?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. A counsellor will check your eligibility and take you through the enrolment steps.',
+      'Click "Contact Us" on this page or call +91 9310027474. A counsellor will check your eligibility and take you through the enrolment steps.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Neurology?',

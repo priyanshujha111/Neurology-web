@@ -8,6 +8,9 @@ import { homeFaqs } from '../data/homeFaqs.js'
 import DoctorCard from '../components/DoctorCard.jsx'
 import { trendingNeurologyCourses } from '../data/neurologyCourses.js'
 import { formatFee, loadNeurologyCourses } from '../data/neurologyCourseApi.js'
+import { useHospitals } from '../data/hospitalsApi.js'
+import { linkedinPosts } from '../data/linkedinPosts.js'
+import { LINKEDIN_URL } from '../data/siteLinks.js'
 import { buildHomeMainSchema, homeFaqSchema, homeMainSchema } from '../data/homeSchema.js'
 import SEO from '../components/SEO.jsx'
 
@@ -38,14 +41,6 @@ const neurologyDoctors = [
   { id: 'dr-ritik', name: 'Dr Ritik', title: facultyTitle, specialty: 'Epilepsy & EEG', facultyId: 'TBD' },
   { id: 'dr-ronak', name: 'Dr Ronak', title: facultyTitle, specialty: 'Movement Disorders', facultyId: 'TBD' },
   { id: 'dr-amit', name: 'Dr Amit', title: facultyTitle, specialty: 'Neuromuscular & EMG', facultyId: 'TBD' },
-]
-
-const hospitals = [
-  'Medanta',
-  'Fortis',
-  'Manipal Hospitals',
-  'Jeeban Suraksha Hospital',
-  'Max Hospital',
 ]
 
 const pathwaySteps = [
@@ -225,6 +220,7 @@ const accreditations = [
     src: `${uploads}/2026/09/WhatsApp-Image-2026-09-25-at-4.27.09-PM.jpeg`,
     kind: 'logo',
     title: 'CPD Accredited Badge',
+    caption: 'Accredited CPD & Training Excellence · PDCD1106 · Dual Training & CPD Accreditation 2023–2027',
     alt: 'Accredited CPD & Training Excellence badge, PDCD1106 Dual Training & CPD Accreditation',
     href: CPD_URL,
     linkLabel: CPD_LINK_LABEL,
@@ -233,6 +229,7 @@ const accreditations = [
     src: `${uploads}/2026/09/WhatsApp-Image-2026-09-24-at-12.17.06-PM.jpeg`,
     kind: 'logo',
     title: 'ACTD Member Seal',
+    caption: 'American Council of Training and Development',
     alt: 'ACTD — American Council of Training and Development eagle seal',
     href: ACTD_URL,
     linkLabel: ACTD_LINK_LABEL,
@@ -243,6 +240,7 @@ const accreditations = [
     width: 1024,
     height: 726,
     title: 'CPD Accreditation Certificate',
+    caption: 'The CPD Standards Office · Provider PDCD1106',
     alt: 'Official Certificate of CPD Accreditation certifying that Medical Global Academy has achieved Dual CPD & Provider of Training Excellence status with The CPD Standards Office, provider number PDCD1106, valid 2026–2028',
     href: CPD_URL,
     linkLabel: CPD_LINK_LABEL,
@@ -253,6 +251,7 @@ const accreditations = [
     width: 1600,
     height: 1236,
     title: 'ACTD Certificate of Accreditation',
+    caption: 'Accreditation No. GNA452N · valid until September 12, 2027',
     alt: 'American Council of Training and Development Certificate of Accreditation certifying Medical Global Academy as an accredited professional training institution, accreditation number GNA452N, valid until September 12, 2027',
     href: ACTD_URL,
     linkLabel: ACTD_LINK_LABEL,
@@ -283,7 +282,7 @@ function AccentRule({ center = false }) {
   )
 }
 
-function AccreditationCard({ item, onOpen, onError }) {
+function AccreditationCard({ item, onOpen }) {
   // Every card is the same 3:2 white tile. The image sits in an absolute box so its intrinsic
   // size can't stretch the card. Logos are centred with white space around them and are only
   // ever scaled down (max-* with auto size); certificates fill the tile with a small even inset.
@@ -293,7 +292,12 @@ function AccreditationCard({ item, onOpen, onError }) {
   // because a <button> inside an <a> is invalid HTML; the button also stops its click so it can
   // never reach the link. The link's focus ring is drawn on the wrapper (has-[>a:focus-visible])
   // because the wrapper's overflow-hidden would clip a ring drawn on the link itself.
+  //
+  // If the image can't be loaded (the images are on medicalglobalacademy.com, whose browser
+  // check sometimes refuses them), the card stays and shows its title and caption instead, so
+  // the section always has all four cards and every link still works.
   const isLogo = item.kind === 'logo'
+  const [failed, setFailed] = useState(false)
 
   const openPreview = (e) => {
     e.preventDefault()
@@ -310,19 +314,32 @@ function AccreditationCard({ item, onOpen, onError }) {
         aria-label={item.linkLabel}
         className="absolute inset-0 focus:outline-none"
       >
-        <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
-          <ProtectedImage
-            src={item.src}
-            alt={item.alt}
-            loading="lazy"
-            decoding="async"
-            onError={() => onError(item.src)}
-            className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
-          />
-        </span>
+        {failed ? (
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-linear-to-b from-white to-page px-3 text-center">
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-brand/15 text-teal-ink sm:h-10 sm:w-10">
+              <svg viewBox="0 0 16 16" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={checkPath} />
+              </svg>
+            </span>
+            <span className="font-display text-xs font-bold leading-tight text-ink sm:text-sm">{item.title}</span>
+            <span className="line-clamp-3 text-[10px] leading-snug text-slate-600 sm:text-xs">{item.caption}</span>
+          </span>
+        ) : (
+          <span className={isLogo ? 'absolute inset-0 flex items-center justify-center' : 'absolute inset-2'}>
+            <ProtectedImage
+              src={item.src}
+              alt={item.alt}
+              loading="lazy"
+              decoding="async"
+              onError={() => setFailed(true)}
+              className={isLogo ? 'h-auto max-h-[75%] w-auto max-w-[85%] object-contain' : 'h-full w-full object-contain'}
+            />
+          </span>
+        )}
       </a>
-      {/* Zoom button: on hover/focus for mouse users, always visible on touch screens (no hover there). */}
-      <button
+      {/* Zoom button: on hover/focus for mouse users, always visible on touch screens (no hover
+          there). Not shown when the image didn't load (nothing to enlarge). */}
+      {!failed && <button
         type="button"
         onClick={openPreview}
         aria-label={`View ${item.title} in full size`}
@@ -331,20 +348,17 @@ function AccreditationCard({ item, onOpen, onError }) {
         <svg viewBox="0 0 24 24" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" aria-hidden="true">
           <path d="M11 18a7 7 0 100-14 7 7 0 000 14z M20 20l-4-4 M11 8v6 M8 11h6" />
         </svg>
-      </button>
+      </button>}
     </div>
   )
 }
 
 function AccreditationSection() {
   const [openItem, setOpenItem] = useState(null)
-  const [failed, setFailed] = useState(() => new Set())
   const closeLightbox = useCallback(() => setOpenItem(null), [])
 
-  const markFailed = (src) => setFailed((prev) => new Set(prev).add(src))
-  const items = accreditations.filter((a) => !failed.has(a.src))
-
-  if (items.length === 0) return null
+  // All four cards always render (a card whose image fails shows its title and caption)
+  const items = accreditations
 
   return (
     <section id="accreditation" className="bg-page pt-12 pb-20 md:pt-16">
@@ -357,14 +371,13 @@ function AccreditationSection() {
           </h2>
         </div>
 
-        {/* Below md: one swipeable row that bleeds to the screen edges (-mx/px cancel the
-            container padding, so the page never scrolls sideways; only this row does). py-2 leaves
-            room for the hover lift inside the scroll box. md: 2x2 (four in a row is too small to
-            read the certificates at tablet width). lg+: all four in one equal-width row. */}
-        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-6 sm:px-6 md:mx-auto md:grid md:max-w-4xl md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:py-0 lg:max-w-none lg:grid-cols-4">
+        {/* Mobile: 2 columns. md: 2x2 (four in a row is too small to read the certificates at
+            tablet width). lg+: all four in one row. Cards are centred, so if one image fails to
+            load (that card is then left out) the rest still sit in the middle. */}
+        <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 md:gap-6 lg:max-w-none">
           {items.map((item) => (
-            <div key={item.src} className="w-[80vw] shrink-0 snap-center md:w-auto">
-              <AccreditationCard item={item} onOpen={setOpenItem} onError={markFailed} />
+            <div key={item.src} className="w-[calc(50%-0.5rem)] md:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+              <AccreditationCard item={item} onOpen={setOpenItem} />
             </div>
           ))}
         </div>
@@ -988,6 +1001,199 @@ function TrendingCourses() {
   )
 }
 
+// ---------------------------------------------------------------------------------------------
+// Hospital network: auto-scrolling row of pills, data from the hospitals API (hospitalsApi.js)
+// ---------------------------------------------------------------------------------------------
+
+// Scroll speed in pixels per second: slow enough to read each name as it passes
+const HOSPITAL_SCROLL_PX_PER_SEC = 40
+// Used until the row has been measured (pills differ in width, so the real duration is
+// worked out from the row's width)
+const HOSPITAL_FALLBACK_SECONDS_PER_PILL = 7
+// With only a few hospitals one copy of the row could be narrower than the screen, which
+// would leave a gap in the loop; the row is repeated until it has at least this many pills.
+const HOSPITAL_MIN_ROW = 12
+
+// Logo in its own rounded box; no logo, or one that fails to load, shows the name's first letter
+function HospitalLogo({ name, logo }) {
+  const [failed, setFailed] = useState(false)
+  return (
+    <span className="flex h-10 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white px-2">
+      {!logo || failed ? (
+        <span aria-hidden="true" className="font-display text-lg font-bold text-indigo-deep">
+          {name.charAt(0).toUpperCase()}
+        </span>
+      ) : (
+        <img
+          src={logo}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-contain py-1"
+        />
+      )}
+    </span>
+  )
+}
+
+function HospitalPill({ hospital }) {
+  return (
+    <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-white py-1.5 pr-5 pl-1.5 shadow-sm transition-colors duration-300 hover:border-teal-brand/60">
+      <HospitalLogo name={hospital.name} logo={hospital.logo} />
+      {/* Full name on one line; the pill grows to fit it */}
+      <span className="whitespace-nowrap text-sm font-semibold text-ink md:text-[15px]">{hospital.name}</span>
+    </div>
+  )
+}
+
+function HospitalPillSkeleton({ width }) {
+  return (
+    <div aria-hidden="true" className="flex shrink-0 items-center gap-3 rounded-full border border-slate-200 bg-white py-1.5 pr-5 pl-1.5">
+      <div className="h-10 w-20 animate-pulse rounded-full bg-slate-200 motion-reduce:animate-none" />
+      <div className={`h-3.5 animate-pulse rounded bg-slate-200 motion-reduce:animate-none ${width}`} />
+    </div>
+  )
+}
+
+const HOSPITAL_SKELETON_WIDTHS = ['w-36', 'w-48', 'w-28', 'w-44', 'w-32', 'w-40']
+
+function HospitalPartners() {
+  const { status, hospitals } = useHospitals()
+  const rowRef = useRef(null)
+  const [rowWidth, setRowWidth] = useState(0)
+
+  // Measure one copy of the row (pills differ in width, and fonts/logos can change it) so the
+  // scroll speed stays the same whatever the names are
+  useEffect(() => {
+    const el = rowRef.current
+    if (!el) return
+    const measure = () => setRowWidth(el.getBoundingClientRect().width)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [status, hospitals])
+
+  // API failed or returned nothing: no section at all
+  if (status === 'error' || (status === 'ready' && hospitals.length === 0)) return null
+
+  const repeats = Math.max(1, Math.ceil(HOSPITAL_MIN_ROW / Math.max(hospitals.length, 1)))
+  const row = Array.from({ length: repeats }, () => hospitals).flat()
+  const duration = rowWidth
+    ? rowWidth / HOSPITAL_SCROLL_PX_PER_SEC
+    : row.length * HOSPITAL_FALLBACK_SECONDS_PER_PILL
+
+  // The track holds the row twice and slides left by exactly one copy (marquee keyframes go to
+  // -50%), then starts over: copy 2 is then where copy 1 began, so the loop has no jump.
+  // Spacing is padding on each pill (not flex gap), so both copies are exactly the same width.
+  const group = (copy) => (
+    <ul
+      ref={copy === 0 ? rowRef : undefined}
+      aria-hidden={copy > 0 || undefined}
+      className={`flex shrink-0 ${copy > 0 ? 'motion-reduce:hidden' : ''}`}
+    >
+      {row.map((hospital, i) => (
+        <li key={`${copy}-${i}`} aria-hidden={(copy === 0 && i >= hospitals.length) || undefined} className="shrink-0 px-2">
+          <HospitalPill hospital={hospital} />
+        </li>
+      ))}
+    </ul>
+  )
+
+  return (
+    <section className="bg-page py-16 border-y border-slate-200 md:py-20" aria-labelledby="hospital-network-heading">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <h2
+          id="hospital-network-heading"
+          className="mb-10 text-center font-display text-3xl font-bold tracking-tight text-ink md:mb-12 md:text-5xl"
+        >
+          Our <span className={gradientLight}>Hospital Network</span>
+        </h2>
+      </div>
+
+      {status === 'loading' ? (
+        <div role="status" aria-label="Loading hospital network" className="flex justify-center gap-4 overflow-hidden px-4 py-2">
+          {HOSPITAL_SKELETON_WIDTHS.map((w, i) => (
+            <HospitalPillSkeleton key={i} width={w} />
+          ))}
+        </div>
+      ) : (
+        // Fades at both edges and pauses on hover. With reduced motion it stops and becomes a
+        // normal horizontal scroll.
+        <div className="overflow-hidden py-2 mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
+          <div
+            className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none"
+            style={{ animationDuration: `${duration.toFixed(1)}s` }}
+          >
+            {group(0)}
+            {group(1)}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------------------------
+// Latest from LinkedIn: embedded posts listed in data/linkedinPosts.js; hidden while it's empty
+// ---------------------------------------------------------------------------------------------
+
+const LINKEDIN_EMBED_PREFIX = 'https://www.linkedin.com/embed/'
+const LINKEDIN_EMBED_HEIGHT = 600
+
+// Only LinkedIn embed URLs are framed; anything else in the data file is skipped
+const validLinkedinPosts = linkedinPosts.filter(
+  (p) => typeof p?.src === 'string' && p.src.trim().startsWith(LINKEDIN_EMBED_PREFIX)
+)
+
+function LatestFromLinkedIn() {
+  if (validLinkedinPosts.length === 0) return null
+
+  return (
+    <section className="bg-white py-20" aria-labelledby="linkedin-heading">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="mb-10 text-center">
+          <h2 id="linkedin-heading" className="font-display text-3xl font-bold tracking-tight text-ink md:text-5xl">
+            Latest from <span className={gradientLight}>LinkedIn</span>
+          </h2>
+          <AccentRule center />
+        </div>
+
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {validLinkedinPosts.map((post) => (
+            <li key={post.src} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <iframe
+                src={post.src.trim()}
+                title={post.title?.trim() || 'Medical Global Academy post on LinkedIn'}
+                loading="lazy"
+                height={Number(post.height) || LINKEDIN_EMBED_HEIGHT}
+                allowFullScreen
+                className="block w-full border-0"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 text-center">
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
+          >
+            Follow us on LinkedIn
+            <span className="sr-only"> (opens in a new tab)</span>
+            <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function NeurologyHome() {
   const statsRef = useRef(null)
   const [statsVisible, setStatsVisible] = useState(false)
@@ -1099,12 +1305,12 @@ function NeurologyHome() {
               >
                 Our Courses
               </Link>
-              <a
-                href="tel:+919310027474"
+              <Link
+                to="/contact"
                 className="inline-flex w-full items-center justify-center rounded-lg border border-white/30 px-8 py-3.5 text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-brand hover:text-cyan-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto"
               >
-                Talk to Counsellor
-              </a>
+                Contact Us
+              </Link>
             </div>
 
             <ul className="mt-10 grid max-w-135 grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-6 motion-safe:animate-fade-up [animation-delay:400ms]">
@@ -1335,26 +1541,7 @@ function NeurologyHome() {
       <TrendingCourses />
 
       {/* 7. Hospital partners */}
-      <section className="bg-page py-14 border-y border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs uppercase tracking-[0.25em] text-slate-600 font-semibold mb-8">
-            Our Hospital Partners
-          </p>
-        </div>
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-            {[...hospitals, ...hospitals, ...hospitals, ...hospitals].map((name, i) => (
-              <span
-                key={`${name}-${i}`}
-                aria-hidden={i >= hospitals.length}
-                className="shrink-0 whitespace-nowrap px-8 font-display text-lg font-semibold text-slate-500 transition-colors hover:text-indigo-deep md:px-12 md:text-xl"
-              >
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HospitalPartners />
 
       {/* 8. Doctors preview */}
       <section className="bg-white py-20">
@@ -1383,9 +1570,23 @@ function NeurologyHome() {
           </div>
 
           {/* Confirm each doctor's credentials before describing the team as verified. */}
-          <p className="mt-10 text-center text-sm text-slate-600">
+          <p className="mt-10 text-center text-base font-medium text-slate-600 md:text-lg">
             All doctors are verified · CPD &amp; ACTD accredited
           </p>
+
+          {/* Same style as the "Explore Courses" button; /doctor is the Doctors page route in App.jsx.
+              ScrollToTop in App.jsx opens it at the top. */}
+          <div className="mt-8 text-center">
+            <Link
+              to="/doctor"
+              className={`group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-teal-brand px-6 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow ${focusRing}`}
+            >
+              Our Doctors
+              <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1405,6 +1606,9 @@ function NeurologyHome() {
         </div>
         <TestimonialsMarquee />
       </section>
+
+      {/* Latest from LinkedIn (renders nothing until data/linkedinPosts.js has posts) */}
+      <LatestFromLinkedIn />
 
       {/* 10. FAQ */}
       <FaqSection

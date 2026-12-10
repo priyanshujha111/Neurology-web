@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import StatsCounter from '../components/StatsCounter.jsx'
 import ValuesSection from '../components/ValuesSection.jsx'
-import { PHONE_HREF } from '../data/siteLinks.js'
+import { PHONE_HREF, coursesOfType } from '../data/siteLinks.js'
 import SEO from '../components/SEO.jsx'
 import { aboutOrganizationSchema } from '../data/aboutSchema.js'
 
@@ -41,21 +41,25 @@ const stats = [
 ]
 
 // Hero "What we offer" tiles. Each line restates the hero copy; no new claims.
+// Each card opens the Courses page with its filter selected (/courses/pg-diplomas etc.).
 const offerings = [
   {
     title: 'PG Diplomas',
+    to: coursesOfType('Pg Diploma'),
     line: 'Built for the professional development of healthcare practitioners.',
     icon: 'M12 3L2 8l10 5 10-5-10-5z M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5',
     delay: '[animation-delay:350ms]',
   },
   {
     title: 'Fellowships',
+    to: coursesOfType('Fellowship'),
     line: 'Flexible learning with attending and non-attending classes.',
     icon: 'M12 15a4 4 0 100-8 4 4 0 000 8z M9 14.5L8 21l4-2 4 2-1-6.5',
     delay: '[animation-delay:425ms]',
   },
   {
     title: 'Certificates',
+    to: coursesOfType('Certificate'),
     line: 'Pursue your education at your convenience, without compromising on quality.',
     icon: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',
     delay: '[animation-delay:500ms]',
@@ -321,7 +325,7 @@ function OfferingsBlock() {
             }`}
           >
             <Link
-              to="/courses"
+              to={item.to}
               className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-linear-to-b from-white/[0.07] to-white/[0.02] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-teal-brand/50 hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand md:p-8"
             >
               {/* Teal → violet accent line grows across the top on hover */}

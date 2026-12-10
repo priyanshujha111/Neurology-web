@@ -24,7 +24,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Interventional Neurology?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. Our counsellors will check your eligibility and explain how the program is delivered.',
+      'Click "Contact Us" on this page or call +91 9310027474. Our counsellors will check your eligibility and explain how the program is delivered.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Interventional Neurology?',

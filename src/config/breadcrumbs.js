@@ -49,7 +49,7 @@ export function buildTrail(pathname) {
 
   if (ROUTE_LABELS[path]) return { trail: [{ path, label: ROUTE_LABELS[path] }], notFound: false }
 
-  // /courses/:slug: a course-type filter page (/courses/fellowship) or a course page
+  // /courses/:slug: a course-type filter page (/courses/fellowships) or a course page
   const course = /^\/courses\/([^/]+)$/.exec(path)
   const courseType = course && typeFromSlug(course[1])
   if (courseType) {

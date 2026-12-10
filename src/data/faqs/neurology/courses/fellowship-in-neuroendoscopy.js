@@ -26,7 +26,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Neuroendoscopy?',
     answer:
-      'Use the "Talk to Counsellor" button on this page or call +91 9310027474. A counsellor will check your eligibility and help you with enrolment.',
+      'Use the "Contact Us" button on this page or call +91 9310027474. A counsellor will check your eligibility and help you with enrolment.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Neuroendoscopy?',

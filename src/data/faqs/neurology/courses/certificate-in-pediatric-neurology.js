@@ -23,7 +23,7 @@ export default [
   {
     question: 'How can I enrol in the Certificate in Pediatric Neurology?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. A counsellor will check your eligibility and guide you through enrolment.',
+      'Click "Contact Us" on this page or call +91 9310027474. A counsellor will check your eligibility and guide you through enrolment.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Certificate in Pediatric Neurology?',

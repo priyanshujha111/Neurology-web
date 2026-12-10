@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Routes, Route, useLocation, useParams } from "react-router-dom";
-import { isCourseListPath, typeFromSlug } from "./data/siteLinks";
+import { Navigate, Routes, Route, useLocation, useParams } from "react-router-dom";
+import { isCourseListPath, pathFromLegacySlug, typeFromSlug } from "./data/siteLinks";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Breadcrumbs, { BreadcrumbProvider } from "./components/Breadcrumbs";
@@ -16,9 +16,10 @@ import RefundPolicy from "./pages/RefundPolicy";
 import NotFound from "./pages/NotFound";
 import Contact from "./pages/Contact";
 
-// New page = start at the top (e.g. after clicking a footer link). Skipped for #hash links
-// such as /courses/:slug#enroll, which scroll to their own section. Switching the Courses
-// filter (/courses <-> /courses/fellowship etc.) stays on the same list, so it doesn't jump.
+// New page = start at the top (e.g. after clicking a footer link or a "What we offer" card).
+// Skipped for #hash links such as /courses/:slug#enroll, which scroll to their own section.
+// Switching the Courses filter (/courses <-> /courses/fellowships etc.) stays on the same
+// list, so it doesn't jump.
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   const prevPath = useRef(pathname);
@@ -30,12 +31,16 @@ function ScrollToTop() {
   return null;
 }
 
-// Everything under /courses. /courses and the course-type filters (/courses/fellowship,
-// /courses/pg-diploma, /courses/certificate) all render the Courses list from this one route,
-// so switching tabs keeps the same page (and its search box) instead of remounting it.
+// Everything under /courses. /courses and the course-type filters (/courses/fellowships,
+// /courses/pg-diplomas, /courses/certificates) all render the Courses list from this one
+// route, so switching tabs keeps the same page (and its search box) instead of remounting it.
+// The old singular URLs (/courses/fellowship etc.) redirect to the plural ones.
 // Any other /courses/:slug is a course detail page.
 function CoursesRoutes() {
-  const rest = useParams()["*"] || "";
+  const { search } = useLocation();
+  const rest = (useParams()["*"] || "").replace(/\/+$/, "");
+  const legacyPath = pathFromLegacySlug(rest);
+  if (legacyPath) return <Navigate replace to={`${legacyPath}${search}`} />;
   if (!rest || typeFromSlug(rest)) return <Course />;
   return (
     <Routes>

@@ -28,7 +28,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Neuropathology?',
     answer:
-      'Use the "Talk to Counsellor" button on this page or call +91 9310027474. Our counsellors will check your eligibility and can explain how the fellowship is delivered.',
+      'Use the "Contact Us" button on this page or call +91 9310027474. Our counsellors will check your eligibility and can explain how the fellowship is delivered.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Neuropathology?',

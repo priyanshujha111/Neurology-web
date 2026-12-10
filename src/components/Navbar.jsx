@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import EnquiryModal from './EnquiryModal.jsx'
 
-const LOGO_URL = 'https://medicalglobalacademy.com/wp-content/uploads/2026/08/logo_new.png'
+// Served from this site (public/logo.png). The old remote copy on medicalglobalacademy.com
+// sits behind a "checking your browser" page that <img> can't pass, so it stopped loading.
+const LOGO_URL = '/logo.png'
 
 const links = [
   { to: '/', label: 'Home' },

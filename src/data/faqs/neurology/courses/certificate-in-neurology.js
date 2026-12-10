@@ -25,7 +25,7 @@ export default [
   {
     question: 'How can I enrol in the Certificate in Neurology?',
     answer:
-      'Use the "Talk to Counsellor" button on this page or call +91 9310027474. Our counsellors will check your eligibility and explain how the certificate is delivered.',
+      'Use the "Contact Us" button on this page or call +91 9310027474. Our counsellors will check your eligibility and explain how the certificate is delivered.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Certificate in Neurology?',

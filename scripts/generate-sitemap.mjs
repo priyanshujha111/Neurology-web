@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url'
 // Same filter the site uses (including EXCLUDE_SLUGS), so the sitemap lists exactly the
 // courses the site shows. Edit the course lists there, not here.
 import { API_URL, isNeurology } from '../src/data/courseFilter.js'
+// Course-type filter pages (/courses/fellowships etc.), same list the site routes on
+import { COURSE_TYPES, RESERVED_COURSE_SLUGS } from '../src/data/siteLinks.js'
 
 const FALLBACK_SITE_URL = 'https://neurologycoursess.com'
 const API_TIMEOUT_MS = 15000
@@ -29,10 +31,10 @@ const STATIC_PAGES = [
   { path: '/about', changefreq: 'monthly', priority: '0.8' },
   { path: '/doctor', changefreq: 'monthly', priority: '0.8' },
   { path: '/courses', changefreq: 'weekly', priority: '0.8' },
-  // Course-type filter pages (COURSE_TYPES in src/data/siteLinks.js)
-  { path: '/courses/fellowship', changefreq: 'weekly', priority: '0.7' },
-  { path: '/courses/pg-diploma', changefreq: 'weekly', priority: '0.7' },
-  { path: '/courses/certificate', changefreq: 'weekly', priority: '0.7' },
+  // Course-type filter pages: /courses/fellowships, /courses/pg-diplomas, /courses/certificates
+  // (from COURSE_TYPES in src/data/siteLinks.js; the old singular URLs only redirect, so
+  // they are not listed)
+  ...COURSE_TYPES.map((t) => ({ path: `/courses/${t.slug}`, changefreq: 'weekly', priority: '0.7' })),
   { path: '/contact', changefreq: 'monthly', priority: '0.8' },
   { path: '/sitemap', changefreq: 'monthly', priority: '0.3' },
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },
@@ -92,7 +94,15 @@ async function fetchCourseSlugs() {
 // --- Build the files -----------------------------------------------------------------------------
 
 const lastmod = new Date().toISOString().slice(0, 10) // build date, YYYY-MM-DD
-const slugs = await fetchCourseSlugs()
+const allSlugs = await fetchCourseSlugs()
+
+// A course whose slug equals a filter URL (e.g. "fellowships") could never be opened: the
+// site shows the filter page there. Leave it out and say so, so it can be fixed in the API.
+const clashing = allSlugs.filter((slug) => RESERVED_COURSE_SLUGS.includes(slug))
+if (clashing.length) {
+  console.warn(`[sitemap] Course slug(s) clash with course-type URLs and were skipped: ${clashing.join(', ')}`)
+}
+const slugs = allSlugs.filter((slug) => !RESERVED_COURSE_SLUGS.includes(slug))
 
 const entries = [
   ...STATIC_PAGES,

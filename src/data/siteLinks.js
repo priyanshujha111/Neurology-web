@@ -5,21 +5,31 @@ export const EMAIL = 'support@medicalglobalacademy.com'
 export const PHONE_DISPLAY = '+91 93100 27474'
 export const PHONE_HREF = 'tel:+919310027474'
 export const MAIN_SITE_URL = 'https://medicalglobalacademy.com/'
+// MGA's LinkedIn company page (Footer, Contact, Sitemap page, home "Latest from LinkedIn").
+// The JSON-LD in aboutSchema.js and homeSchema.js uses the same URL.
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/medical-global-academy/'
 
 // Shown in the Footer and on the Courses page; keep the wording identical in both
 export const DISCLAIMER =
   'Professional skill-development programs; not a government postgraduate degree or NEET-PG seat.'
 
 // Course-type filter pages: /courses/<slug>. `type` is the API's own value (what the Courses
-// page filters on); `slug` is the clean URL segment. These slugs are reserved: no course
-// detail page may use them (they share the /courses/:slug pattern with course pages).
+// page filters on); `slug` is the clean URL segment. `legacySlug` is the old singular URL
+// (/courses/fellowship), which now redirects to the plural one.
+// Both slugs are reserved: no course detail page may use them (they share the /courses/:slug
+// pattern with course pages). Course slugs all look like "fellowship-in-...", so they don't
+// clash; scripts/generate-sitemap.mjs warns if the API ever returns one that does.
+// This file has no imports, so the sitemap script (Node) can import it too.
 export const COURSE_TYPES = [
-  { type: 'Fellowship', slug: 'fellowship' },
-  { type: 'Pg Diploma', slug: 'pg-diploma' },
-  { type: 'Certificate', slug: 'certificate' },
+  { type: 'Fellowship', slug: 'fellowships', legacySlug: 'fellowship' },
+  { type: 'Pg Diploma', slug: 'pg-diplomas', legacySlug: 'pg-diploma' },
+  { type: 'Certificate', slug: 'certificates', legacySlug: 'certificate' },
 ]
 
-// Any type -> its URL slug ("Pg Diploma" -> "pg-diploma"); also covers types not listed above
+// Every reserved /courses/<segment> (current and old type slugs)
+export const RESERVED_COURSE_SLUGS = COURSE_TYPES.flatMap((t) => [t.slug, t.legacySlug])
+
+// Any type -> a URL-safe form ("Pg Diploma" -> "pg-diploma"); used to compare types
 export const typeSlug = (type) =>
   String(type)
     .trim()
@@ -27,24 +37,34 @@ export const typeSlug = (type) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-// "/courses/fellowship" etc. for a type, matched case-insensitively ("PG Diploma" == "Pg Diploma")
-export const coursesOfType = (type) => `/courses/${typeSlug(type)}`
+// The COURSE_TYPES entry for a type, matched case-insensitively ("PG Diploma" == "Pg Diploma")
+const findType = (type) => COURSE_TYPES.find((t) => typeSlug(t.type) === typeSlug(type))
+
+// "/courses/fellowships" etc. for a type; a type not in COURSE_TYPES falls back to its typeSlug
+export const coursesOfType = (type) => `/courses/${findType(type)?.slug ?? typeSlug(type)}`
 
 // Route segment -> the API type, or undefined when it isn't a course-type slug (i.e. a course page)
 export const typeFromSlug = (slug) => COURSE_TYPES.find((t) => t.slug === slug)?.type
 
-// Old links were /courses?type=Fellowship; returns the new path for a ?type= value, or null
-export const legacyTypePath = (value) => {
-  const match = COURSE_TYPES.find((t) => t.slug === typeSlug(value || ''))
+// Old singular segment ("fellowship") -> the new path ("/courses/fellowships"), or null
+export const pathFromLegacySlug = (slug) => {
+  const match = COURSE_TYPES.find((t) => t.legacySlug === slug)
   return match ? `/courses/${match.slug}` : null
 }
 
-// True for /courses and /courses/<type slug> (the same list page, only the filter differs)
+// Old links were /courses?type=Fellowship; returns the new path for a ?type= value, or null
+export const legacyTypePath = (value) => {
+  const match = findType(value || '')
+  return match ? `/courses/${match.slug}` : null
+}
+
+// True for /courses and /courses/<type slug> (the same list page, only the filter differs).
+// Old singular slugs count too, so their redirect doesn't jump the page.
 export const isCourseListPath = (pathname) => {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/courses') return true
   const m = /^\/courses\/([^/]+)$/.exec(path)
-  return Boolean(m && typeFromSlug(m[1]))
+  return Boolean(m && (typeFromSlug(m[1]) || pathFromLegacySlug(m[1])))
 }
 
 export const mainPages = [
@@ -76,7 +96,7 @@ export const socials = [
   },
   {
     label: 'LinkedIn',
-    href: 'https://www.linkedin.com/company/medical-global-academy/posts/?feedView=all',
+    href: LINKEDIN_URL,
     color: '#70b5f9',
     path: 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z',
   },

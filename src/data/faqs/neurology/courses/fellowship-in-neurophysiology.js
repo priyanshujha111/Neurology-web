@@ -25,7 +25,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Neurophysiology?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. A counsellor will check your eligibility and help you complete your enrolment.',
+      'Click "Contact Us" on this page or call +91 9310027474. A counsellor will check your eligibility and help you complete your enrolment.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Neurophysiology?',

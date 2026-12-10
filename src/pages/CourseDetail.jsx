@@ -192,8 +192,8 @@ function CourseDetail() {
     </a>
   )
   const counsellorButton = (dark = false) => (
-    <a
-      href={COUNSELLOR_TEL}
+    <Link
+      to="/contact"
       className={
         dark
           ? 'inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:border-teal-brand hover:text-cyan-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ink'
@@ -201,8 +201,8 @@ function CourseDetail() {
       }
     >
       <Icon path={icons.phone} className="h-4 w-4" />
-      Talk to Counsellor
-    </a>
+      Contact Us
+    </Link>
   )
 
   const totalLessons = details ? details.modules.reduce((n, m) => n + m.lessons.length, 0) : 0

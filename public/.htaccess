@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /
+
+# Removed courses: 410 Gone
+RewriteRule ^courses/(fellowship-in-neuroradiology|fellowship-in-pediatric-neurosurgery)/?$ - [G,L]
+
+# React SPA fallback
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

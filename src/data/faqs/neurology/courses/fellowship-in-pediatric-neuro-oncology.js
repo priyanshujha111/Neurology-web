@@ -27,7 +27,7 @@ export default [
   {
     question: 'How can I enrol in the Fellowship in Pediatric Neuro-Oncology?',
     answer:
-      'Click "Talk to Counsellor" on this page or call +91 9310027474. A counsellor will check your eligibility and help you get set up on the learning platform.',
+      'Click "Contact Us" on this page or call +91 9310027474. A counsellor will check your eligibility and help you get set up on the learning platform.',
   },
   {
     question: 'Where can I see the fee, duration and start date for the Fellowship in Pediatric Neuro-Oncology?',
