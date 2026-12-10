@@ -201,13 +201,19 @@ const features = [
   },
 ]
 
-const uploads = 'https://medicalglobalacademy.com/wp-content/uploads'
+// The accreditation images are self-hosted in public/accreditation/. Do NOT point these back at
+// medicalglobalacademy.com/wp-content/uploads: that CDN refuses hotlinked requests (HTTP 422
+// "Invalid source image"), which only shows up when the browser cache is bypassed (hard
+// refresh, first visit), and every card then falls back to its text-only state.
+// cpd-badge.png and actd-seal.png are cropped from the two certificates; swap in the original
+// logo files (same names) when you have them.
+const accreditationDir = '/accreditation'
 
 // All four share one card size (see AccreditationCard); kind picks how the image is fitted.
 // width/height are given only for the certificates: the lightbox uses them to scale a
 // certificate up to fill the screen, while the logos open at their natural size. To serve a
-// sharper certificate in the lightbox, drop it into public/certificates/ and add one line,
-// e.g. fullSrc: '/certificates/cpd-certificate.png'.
+// sharper certificate in the lightbox, drop it into public/accreditation/ and add one line,
+// e.g. fullSrc: '/accreditation/cpd-certificate-large.png'.
 // href = where a click on the card goes (new tab); linkLabel = its screen-reader name.
 // Change the two URLs here; each card picks one of them.
 const CPD_URL = 'https://directory.cpdstandards.com/providers/medical-global-academy/'
@@ -217,7 +223,7 @@ const ACTD_LINK_LABEL = "View Medical Global Academy's ACTD accreditation (opens
 
 const accreditations = [
   {
-    src: `${uploads}/2026/09/WhatsApp-Image-2026-09-25-at-4.27.09-PM.jpeg`,
+    src: `${accreditationDir}/cpd-badge.png`,
     kind: 'logo',
     title: 'CPD Accredited Badge',
     caption: 'Accredited CPD & Training Excellence · PDCD1106 · Dual Training & CPD Accreditation 2023–2027',
@@ -226,7 +232,7 @@ const accreditations = [
     linkLabel: CPD_LINK_LABEL,
   },
   {
-    src: `${uploads}/2026/09/WhatsApp-Image-2026-09-24-at-12.17.06-PM.jpeg`,
+    src: `${accreditationDir}/actd-seal.png`,
     kind: 'logo',
     title: 'ACTD Member Seal',
     caption: 'American Council of Training and Development',
@@ -235,7 +241,7 @@ const accreditations = [
     linkLabel: ACTD_LINK_LABEL,
   },
   {
-    src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-10.15.41-AM.jpeg`,
+    src: `${accreditationDir}/cpd-certificate.webp`,
     kind: 'certificate',
     width: 1024,
     height: 726,
@@ -246,7 +252,7 @@ const accreditations = [
     linkLabel: CPD_LINK_LABEL,
   },
   {
-    src: `${uploads}/2026/10/WhatsApp-Image-2026-10-17-at-5.58.43-PM.jpeg`,
+    src: `${accreditationDir}/actd-certificate.webp`,
     kind: 'certificate',
     width: 1600,
     height: 1236,
@@ -372,8 +378,7 @@ function AccreditationSection() {
         </div>
 
         {/* Mobile: 2 columns. md: 2x2 (four in a row is too small to read the certificates at
-            tablet width). lg+: all four in one row. Cards are centred, so if one image fails to
-            load (that card is then left out) the rest still sit in the middle. */}
+            tablet width). lg+: all four in one row. Cards are centred. */}
         <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 md:gap-6 lg:max-w-none">
           {items.map((item) => (
             <div key={item.src} className="w-[calc(50%-0.5rem)] md:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">

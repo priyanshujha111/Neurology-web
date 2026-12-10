@@ -356,15 +356,18 @@ function OfferingsBlock() {
         ))}
       </ul>
 
-      <Link
-        to="/courses"
-        className="group mt-10 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto motion-safe:animate-fade-up [animation-delay:575ms]"
-      >
-        Explore Courses
-        <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 10h12 M11 5l5 5-5 5" />
-        </svg>
-      </Link>
+      {/* Centred under the cards; full width on mobile, natural width from sm up */}
+      <div className="mt-10 flex justify-center">
+        <Link
+          to="/courses"
+          className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-teal-brand px-7 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-glow hover:shadow-glow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-glow focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:w-auto motion-safe:animate-fade-up [animation-delay:575ms]"
+        >
+          Explore Courses
+          <svg viewBox="0 0 20 20" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 10h12 M11 5l5 5-5 5" />
+          </svg>
+        </Link>
+      </div>
     </div>
   )
 }
